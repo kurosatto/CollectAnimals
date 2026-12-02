@@ -209,7 +209,7 @@ Web previews: `?weather=rain,windy`, `?season=winter` and
   real place, not its `HAB_TWIN`. Switzerland has its own far scene (the Matterhorn), and
   the Alpine countries now twin Wyoming's grey granite instead of Colorado's maroon peaks.
   Preview: render `habBackground(habLayout(w), phase, twin, {}, place)` in a page.
-- 0.99.1-0.99.12 overnight polish (2026-11-26; tonight's releases are 0.99.x patches so 1.0.0 stays free
+- 0.99.1-0.99.13 overnight polish (2026-11-26; tonight's releases are 0.99.x patches so 1.0.0 stays free
   for the launch; versionCode is major*10000+minor*100+patch, so 0.100.0 would clash with 1.0.0):
   - Smoothness: dawn/dusk/night light is applied per shown 40 px frame (`habFrame(..., phase)`), never to
     whole sheets (that froze low-end phones ~1.4 s). 120/144 Hz screens draw the habitat every other
@@ -241,8 +241,9 @@ Web previews: `?weather=rain,windy`, `?season=winter` and
     resuming tap never counts as a flap or press. Clicking to another window (window blur) pauses too.
   - Chorus: once sound has been unlocked by a tap and calls are on, an awake animal calls quietly every
     9-22 s (`habChorus`, volume via `habVoice(a, vol)` and a gain bus `habAudio.bus`).
-  - "Picture" button (`#hab-snap`, website only) saves the habitat as a 3x nearest-neighbour PNG
-    (`habSavePicture`).
+  - "Picture" button (`#hab-snap`) saves the habitat as a 3x nearest-neighbour PNG (`habSavePicture`).
+    Website: a download. Android 10+ (since 0.99.16): `AndroidHabitat.savePicture` puts it in
+    Pictures/Capture Animals via MediaStore (no permission needed); the button is hidden on Android 8-9.
   - Minigames buzz briefly on a bump and a cleared level where the phone can (`MG_BUZZ`, `navigator.vibrate`;
     Android declares VIBRATE), never in the how-to-play demo.
   - Animals notice you: a finger or mouse moving slowly near an awake walker makes it stop, turn to it and
@@ -319,8 +320,15 @@ Web previews: `?weather=rain,windy`, `?season=winter` and
   R2 (via `storage.py`), optionally Firebase Auth only. Not a full Firebase
   rewrite.
 
-## 8. State of play (2026-11-11)
+## 8. State of play (2026-12-02)
 
+- Current release: 0.99.x patches (1.0.0 is kept free for kuro's launch; versionCode is
+  major*10000+minor*100+patch, so never go to 0.100.0). Since 0.92: minigame polish and how-to-play
+  demos, 42 European countries + Singapore (0.94-0.98, model v8 on the server), skyline landmarks (0.99.0),
+  overnight polish (0.99.1-0.99.12), native app shell (0.99.14), region place picker (0.99.15).
+  From 2026-12-02 a thread "Keep improving the game in rounds" ships one small fix per 0.99.x patch
+  (0.99.16 Android habitat Picture; 0.99.17 capture answer scrolled into view on phones, no bot-friends request on every visit, "My photos · 9" heading, Android account sheet lists your achievements like the website).
+- Older history below (as of 2026-11-11):
 - Release 0.91.0 (your own photo viewer no longer repeats the date under your name, since the full time and place show just below; 0.90.0 long names in My photos shrink and wrap to three lines on phones instead of being cut off; 0.89.0 page background glow shows once at the top, no second gray patch on short pages in dark mode; 0.88.0 long Field Guide names shrink and wrap to three lines on phones so they fit; 0.87.0 minigame Practice button sits beside Play; 0.86.0 profile buttons spaced apart, Field Guide pin/warning icons spaced from their text; 0.85.0 friend names in the Friends list full size, not tiny button text; 0.84.0 photo grids 7 a row on computers instead of 4 giant photos; 0.83.0 minigame cards 8 a row on computers instead of 4 huge ones; 0.82.0 Field Guide tiles roomier on tablets and computers so names fit; 0.81.0 profile says "N likes" instead of a ♥ glyph, like toasts drop it; 0.80.0 pixel heart icon (ui_ic_heart) on like buttons, web and Android, faded until liked; 0.79.0 pixel flag icon (ui_ic_flag) replaces the ⚑ glyph on Report buttons, flat comment buttons; 0.78.0 web photo album shows how many photos, like Android; 0.77.0 Field Guide entries list the minigames an animal can play, web; 0.76.0 log-in links wrap cleanly on phones; 0.75.0 friendlier photo error messages; 0.74.0 locked achievements list closest-to-done first; 0.73.0 owned shop skins say where to wear them; 0.72.0 Parks list gives park names the room; 0.71.0 Field Guide tiles show names on two lines; 0.70.0 habitat note says "It's fall, under a full moon." in whole sentences; 0.69.0 photo grids show names on two lines; 0.68.0 removing a friend asks first; 0.67.0 Field Guide entries name their sets; 0.66.0 Sets list nearest-to-done first; 0.65.0 more Field Guide sets for every state; 0.64.0 "Where to find it" for all states; review rounds 1-15 were 0.49-0.63). Recent work: Field Journal look (0.34), phone fit
   and pixel icons instead of emojis (0.37), all animals redrawn with drawn-frame
   animations at 40 px (0.38-0.47), per-state painted habitat scenery (0.43-0.48),
