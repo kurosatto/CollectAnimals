@@ -438,6 +438,7 @@ fun AccountDialog(state: UiState, vm: GameViewModel, onDismiss: () -> Unit) {
                         }
                     }
                 }
+                Achievements(acct.username)
                 // Opt-in, off by default: photos named after "None of these" help train the identifier.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.Switch(acct.shareTrainingPhotos, onCheckedChange = vm::setShareTraining)
@@ -477,6 +478,28 @@ fun AccountDialog(state: UiState, vm: GameViewModel, onDismiss: () -> Unit) {
             }
         }
     })
+}
+
+/** Your achievements with progress, like the website's profile (Android had none before 0.99.17). */
+@Composable
+private fun Achievements(username: String) {
+    var list by remember(username) { mutableStateOf<List<Achievement>?>(null) }
+    LaunchedEffect(username) { list = runCatching { Online.achievements(username) }.getOrNull()?.forProfile() }
+    val all = list ?: return
+    if (all.isEmpty()) return
+    Text("Achievements · ${all.count { it.earned }}/${all.size}", style = MaterialTheme.typography.titleSmall)
+    for (a in all) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TabIcon(if (a.earned) "ui_ic_trophy" else "ui_ic_lock", Modifier.size(20.dp))
+            Spacer(Modifier.size(8.dp))
+            Column {
+                Text(a.title, style = MaterialTheme.typography.titleSmall,
+                    color = if (a.earned) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (a.earned) a.description else "${a.progress}/${a.goal} · ${a.description}",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
 }
 
 // --- Friends tab: news feed + friends -------------------------------------------------------

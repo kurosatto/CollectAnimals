@@ -229,6 +229,16 @@ object Online {
         FriendGuide.parse(username, JSONObject(call("GET", "/users/${q(username)}/collection" +
             (state?.let { "?state=${q(it)}" } ?: ""))))
 
+    /** A player's achievements from their profile; your own list includes the ones still locked. */
+    suspend fun achievements(username: String): List<Achievement> {
+        val a = JSONObject(call("GET", "/users/${q(username)}")).getJSONArray("achievements")
+        return List(a.length()) { i ->
+            val o = a.getJSONObject(i)
+            Achievement(o.getString("title"), o.getString("description"), o.getBoolean("earned"),
+                o.getInt("progress"), o.getInt("goal"))
+        }
+    }
+
     // --- States ----------------------------------------------------------------
 
     /** The player's unlocked states and how much of each they've captured ("Your states"). */
@@ -485,3 +495,12 @@ data class Activity(val now: String, val likes: List<Like>, val comments: List<C
         }
     }
 }
+
+/** One profile achievement, as on the website: earned, or [progress] of [goal] so far. */
+data class Achievement(val title: String, val description: String, val earned: Boolean, val progress: Int, val goal: Int) {
+    val left get() = goal - progress
+}
+
+/** Earned first, then the locked ones closest to done, so the next trophy is near the top. */
+fun List<Achievement>.forProfile(): List<Achievement> =
+    sortedWith(compareByDescending<Achievement> { it.earned }.thenBy { if (it.earned) 0 else it.left })
