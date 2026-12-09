@@ -724,6 +724,8 @@ function mgList() {
   list.innerHTML = "";
   const g = MG_GAMES.find((x) => x.key === mg.open);
   try { window.AndroidMinigames?.picking?.(!!g); } catch {}
+  // A game's own page drops the "Play as one of the animals..." intro so Play is in reach.
+  document.body.classList.toggle("mg-open", !!g);
   if (g) return mgGame(list, g);
   mgShopBar(list);
   const grid = mgEl("div", "mg-grid");
