@@ -55,6 +55,9 @@ object States {
                     mapAsset = "maps/${s.getString("code")}.webp")
                 val dex = optional("dex")
                 if (dex != null) guide = guide.withDetails(overlay(guide.details, dex))
+                if (s.optString("region", "usa") != "usa") guide = guide.withDetails(guide.details.mapValues { (_, d) ->
+                    d.copy(size = metricFirst(d.size), weight = metricFirst(d.weight), safeDistance = metricFirst(d.safeDistance))
+                })
                 guide
             }
         }
@@ -156,4 +159,32 @@ object States {
                 safetyNote = v("safety_note", d.safetyNote))
         }
     }
+}
+
+private val usMeasure = Regex("(?:about |up to |over |under )?\\d[\\d.,]*(?:\\s*[–-]\\s*\\d[\\d.,]*)?\\s*" +
+    "(?:ft|feet|foot|in|inches|inch|lb|lbs|oz|yards?|yd|miles?|mi|tons?)\\b")
+private val metric = Regex("\\(([^()]*?\\b(?:mm|cm|m|km|mg|g|kg|t|grams?)\\b[^()]*)\\)")
+private val partBreak = Regex(",\\s+|;\\s*")
+
+/**
+ * Sizes are written US units first, "8–10 in long (20–25 cm)"; outside the US the
+ * metric reading goes first, "20–25 cm long (8–10 in)". Same rule as the server's
+ * dex.metric_first: a comma part is swapped only when it holds exactly one US measure
+ * followed by one metric reading in brackets.
+ */
+fun metricFirst(text: String): String {
+    val out = StringBuilder()
+    var at = 0
+    fun swap(part: String): String {
+        val m = metric.find(part) ?: return part
+        val us = usMeasure.find(part) ?: return part
+        if (usMeasure.findAll(part).count() != 1 || usMeasure.containsMatchIn(m.groupValues[1]) || us.range.last >= m.range.first) return part
+        return part.substring(0, us.range.first) + m.groupValues[1] + part.substring(us.range.last + 1, m.range.first) +
+            "(" + us.value + ")" + part.substring(m.range.last + 1)
+    }
+    for (b in partBreak.findAll(text)) {
+        out.append(swap(text.substring(at, b.range.first))).append(b.value)
+        at = b.range.last + 1
+    }
+    return out.append(swap(text.substring(at))).toString()
 }

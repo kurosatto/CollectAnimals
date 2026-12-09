@@ -599,13 +599,14 @@ def get_dex_entry(key: str, state: str | None = Query(None), user: User | None =
     caught = times > 0
     def tip(text: str | None) -> str | None:
         return text if revealed else dex.mask_name(text, s.common_name, s.scientific_name)
-    return DexOut(species=species_out(s, revealed, m), state=code, size=d.get("size"), weight=d.get("weight"),
+    units = (lambda t: t) if st.get(code).region == "usa" else dex.metric_first
+    return DexOut(species=species_out(s, revealed, m), state=code, size=units(d.get("size")), weight=units(d.get("weight")),
                   fun_fact=d.get("fun_fact") if revealed else None,
                   facts=dex.facts_for(s.slug, code) if revealed else [],
                   where_to_find=tip(d.get("where_to_find")),
                   active_time=d.get("active_time"),
                   spotting_tip=tip(d.get("spotting_tip")),
-                  safety=d.get("safety") or "none", safe_distance=d.get("safe_distance") or None,
+                  safety=d.get("safety") or "none", safe_distance=units(d.get("safe_distance") or None),
                   safety_note=d.get("safety_note") or None,
                   hotspots=dex.hotspots_for(s.slug, code), sets=_sets_with(s.slug, code, db),
                   range=dex.range_for(s.slug, code),

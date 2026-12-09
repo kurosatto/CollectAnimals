@@ -118,4 +118,15 @@ class StatesTest {
         assertEquals("sprites/placeholder_silhouette.png", spriteAsset("sprites/plains_vole_silhouette.png", files))
         assertEquals("sprites/anim/plains_vole.png", spriteAsset("sprites/anim/plains_vole.png", files))
     }
+
+    @Test
+    fun metricFirstOutsideTheUs() {
+        assertEquals("20–25 cm long (8–10 in)", metricFirst("8–10 in long (20–25 cm)"))
+        assertEquals("500–1,100 g (1–2.5 lb)", metricFirst("1–2.5 lb (500–1,100 g)"))
+        assertEquals("56–74 cm long (22–29 in), wingspan 102 cm (about 40 in)",
+            metricFirst("22–29 in long (56–74 cm), wingspan about 40 in (102 cm)"))
+        val odd = "3.5 in long (9 cm) with a 11–13 in wingspan (28–33 cm)"
+        assertEquals(odd, metricFirst(odd))
+        assertEquals("", metricFirst(""))
+    }
 }

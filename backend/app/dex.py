@@ -175,3 +175,27 @@ def mask_name(text: str | None, common_name: str, scientific_name: str = "") -> 
     names = {common_name, scientific_name, *(" ".join(words[i:]) for i in range(len(words)))}
     alts = "|".join(re.escape(n).replace(r"\ ", r"[\s-]+") for n in sorted(filter(None, names), key=len, reverse=True))
     return re.sub(rf"\b(?:{alts})(?:e?s)?\b", "???", text, flags=re.IGNORECASE)
+
+
+# Sizes are written US units first with metric after: "8–10 in long (20–25 cm)".
+# Outside the US the metric reading goes first: "20–25 cm long (8–10 in)". Each
+# comma part is swapped only when it holds exactly one US measure followed by a
+# metric one in brackets; anything less regular is left as written.
+_US_MEASURE = re.compile(r"(?:about |up to |over |under )?\d[\d.,]*(?:\s*[–-]\s*\d[\d.,]*)?\s*"
+                         r"(?:ft|feet|foot|in|inches|inch|lb|lbs|oz|yards?|yd|miles?|mi|tons?)\b")
+_METRIC = re.compile(r"\(([^()]*?\b(?:mm|cm|m|km|mg|g|kg|t|grams?)\b[^()]*)\)")
+
+
+def metric_first(text: str | None) -> str | None:
+    if not text:
+        return text
+    out = []
+    for part in re.split(r"(,\s+|;\s*)", text):
+        m = _METRIC.search(part)
+        us = _US_MEASURE.search(part)
+        if m and us and len(_US_MEASURE.findall(part)) == 1 and not _US_MEASURE.search(m.group(1)) \
+                and us.end() <= m.start():
+            part = (part[:us.start()] + m.group(1) + part[us.end():m.start()]
+                    + "(" + us.group(0) + ")" + part[m.end():])
+        out.append(part)
+    return "".join(out)
