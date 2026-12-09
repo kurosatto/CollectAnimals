@@ -46,6 +46,8 @@
   #result.win { border-color:var(--accent); }
   /* Scrolled to after Identify; keep it clear of the sticky app bar. */
   #result { scroll-margin-top:62px; }
+  /* "Finding where you are…" and the like in the place picker: one line across, not a tile's width. */
+  .state-tiles > p { grid-column:1 / -1; margin:4px 0; }
   #result button.again { display:flex; margin:14px auto 2px; }
   /* Fingers: the small chip-style buttons (Field Guide and feed filters, habitat buttons,
      likes, Shop) were 24-27 px tall, easy to miss. At least 34 px on touch screens. */
