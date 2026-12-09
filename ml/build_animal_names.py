@@ -14,6 +14,10 @@ Sources (all usable commercially):
   package common-species), CC BY 4.0, built from GBIF and UniProt.
 - The game's own names (species/*_100.csv, household.csv) win where they exist.
 
+When game animals are added (new states or countries) and the big sources aren't at
+hand, append just the missing game animals to the existing list:
+    python ml/build_animal_names.py --add-game
+
 Usage (the counts take ~15 minutes to stream; see count_na below):
     python ml/build_animal_names.py --counts na_counts.tsv --taxa taxa.csv.gz \
         --common common.json [--limit 9000]
@@ -136,15 +140,74 @@ def nice(name: str) -> str:
     return name[:1].upper() + name[1:]
 
 
+# A broad group for a game animal when there's no taxonomy at hand (--add-game):
+# its list category, sharpened by words in its name ("Tawny Owl" -> owl).
+CATEGORY_GROUP = {"mammal": "mammal", "bird": "bird", "reptile": "reptile", "amphibian": "amphibian",
+                  "invertebrate": "animal", "marine": "animal"}
+NAME_GROUPS = [
+    ("owl", "owl"), ("duck", "duck"), ("goose", "duck"), ("swan", "duck"), ("teal", "duck"),
+    ("eagle", "hawk"), ("hawk", "hawk"), ("falcon", "hawk"), ("kite", "hawk"), ("buzzard", "hawk"),
+    ("vulture", "hawk"), ("harrier", "hawk"), ("kestrel", "hawk"), ("gull", "gull"), ("tern", "gull"),
+    ("heron", "heron"), ("egret", "heron"), ("bittern", "heron"), ("woodpecker", "woodpecker"),
+    ("hummingbird", "hummingbird"), ("bat", "bat"), ("deer", "deer"), ("squirrel", "rodent"),
+    ("mouse", "rodent"), ("rat", "rodent"), ("vole", "rodent"), ("hare", "rabbit"), ("rabbit", "rabbit"),
+    ("snake", "snake"), ("viper", "snake"), ("adder", "snake"), ("python", "snake"), ("cobra", "snake"),
+    ("lizard", "lizard"), ("gecko", "lizard"), ("skink", "lizard"), ("turtle", "turtle"), ("tortoise", "turtle"),
+    ("terrapin", "turtle"), ("frog", "frog"), ("toad", "frog"), ("newt", "salamander"),
+    ("salamander", "salamander"), ("butterfly", "butterfly"), ("moth", "butterfly"), ("swallowtail", "butterfly"),
+    ("beetle", "beetle"), ("ladybird", "beetle"), ("bee", "bee"), ("wasp", "bee"), ("hornet", "bee"), ("ant", "ant"),
+    ("dragonfly", "dragonfly"), ("damselfly", "dragonfly"), ("darter", "dragonfly"), ("spider", "spider"),
+    ("snail", "snail"), ("slug", "snail"), ("crab", "crab"), ("shrimp", "crab"), ("lobster", "crab"),
+    ("jellyfish", "jellyfish"), ("octopus", "octopus"), ("squid", "octopus"), ("starfish", "sea-star"),
+    ("sea star", "sea-star"), ("urchin", "urchin"), ("anemone", "anemone"), ("coral", "anemone"),
+    ("shark", "shark"), ("ray", "shark"), ("mussel", "clam"), ("oyster", "clam"), ("clam", "clam"),
+    ("grasshopper", "grasshopper"), ("cricket", "grasshopper"), ("cicada", "true-bug"), ("mantis", "mantis"),
+]
+
+
+def guess_group(common_name: str, category: str) -> str:
+    words = common_name.lower().replace("-", " ").split()
+    for key, gid in NAME_GROUPS:
+        if (" " in key and key in " ".join(words)) or key in words or (words and words[-1] == key + "s"):
+            return gid
+    return CATEGORY_GROUP.get(category, "animal")
+
+
+def add_game(path: Path) -> None:
+    """Append the game's animals that the list doesn't have yet (new states or countries)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    have = {n[1] for n in data["names"]}
+    added = 0
+    for p in sorted(SPECIES.glob("*_100.csv")):
+        with p.open(encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                sci, cn = row["scientific_name"].strip(), row["common_name"].strip()
+                if not sci or sci in have:
+                    continue
+                have.add(sci)
+                data["names"].append([cn, sci, guess_group(cn, row.get("category", ""))])
+                added += 1
+    if "every animal in the game" not in data["about"]:
+        data["about"] += " Plus every animal in the game."
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"added {added} game animals -> {len(data['names'])} names in {path}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--counts", type=Path, required=True)
-    ap.add_argument("--taxa", type=Path, required=True)
-    ap.add_argument("--common", type=Path, required=True)
+    ap.add_argument("--add-game", action="store_true", help="only append missing game animals to --out")
+    ap.add_argument("--counts", type=Path)
+    ap.add_argument("--taxa", type=Path)
+    ap.add_argument("--common", type=Path)
     ap.add_argument("--limit", type=int, default=9000, help="most-seen species to keep")
     ap.add_argument("--min-count", type=int, default=20)
     ap.add_argument("--out", type=Path, default=SPECIES / "animal_names.json")
     args = ap.parse_args()
+    if args.add_game:
+        add_game(args.out)
+        return
+    if not (args.counts and args.taxa and args.common):
+        ap.error("--counts, --taxa and --common are needed (or use --add-game)")
 
     taxa, by_name = read_taxa(args.taxa)
     group_of_taxon = {ANIMALIA: "animal"}
@@ -216,7 +279,7 @@ def main() -> None:
     groups = [[gid, label, words] for gid, label, words, _ in GROUPS] + [list(g) for g in EXTRA_GROUPS]
     out = {
         "about": "Names: common-species by ecofactbook (GBIF, UniProt), CC BY 4.0. "
-                 "Ranked by iNaturalist Open Dataset sightings in North America.",
+                 "Ranked by iNaturalist Open Dataset sightings in North America. Plus every animal in the game.",
         "groups": groups,
         "names": entries,
     }
