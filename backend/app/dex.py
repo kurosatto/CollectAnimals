@@ -181,8 +181,9 @@ def mask_name(text: str | None, common_name: str, scientific_name: str = "") -> 
 # Outside the US the metric reading goes first: "20–25 cm long (8–10 in)". Each
 # comma part is swapped only when it holds exactly one US measure followed by a
 # metric one in brackets; anything less regular is left as written.
-_US_MEASURE = re.compile(r"(?:about |up to |over |under )?\d[\d.,]*(?:\s*[–-]\s*\d[\d.,]*)?\s*"
-                         r"(?:ft|feet|foot|in|inches|inch|lb|lbs|oz|yards?|yd|miles?|mi|tons?)\b")
+_QUALIFIER = r"(?:[Aa]bout|[Uu]p to|[Oo]ver|[Uu]nder|[Ll]ess than|[Mm]ore than) "
+_US_MEASURE = re.compile(r"(" + _QUALIFIER + r")?(\d[\d.,]*(?:\s*[–-]\s*\d[\d.,]*)?\s*"
+                         r"(?:ft|feet|foot|in|inches|inch|lb|lbs|oz|yards?|yd|miles?|mi|tons?)\b)")
 _METRIC = re.compile(r"\(([^()]*?\b(?:mm|cm|m|km|mg|g|kg|t|grams?)\b[^()]*)\)")
 
 
@@ -195,7 +196,9 @@ def metric_first(text: str | None) -> str | None:
         us = _US_MEASURE.search(part)
         if m and us and len(_US_MEASURE.findall(part)) == 1 and not _US_MEASURE.search(m.group(1)) \
                 and us.end() <= m.start():
-            part = (part[:us.start()] + m.group(1) + part[us.end():m.start()]
-                    + "(" + us.group(0) + ")" + part[m.end():])
+            # Only the number swaps; a word before it stays put: "About 1.3 lb (600 g)" ->
+            # "About 600 g (1.3 lb)", "Less than 1 oz (under 28 g)" -> "Less than 28 g (1 oz)".
+            metric = re.sub("^" + _QUALIFIER, "", m.group(1)) if us.group(1) else m.group(1)
+            part = part[:us.start(2)] + metric + part[us.end():m.start()] + "(" + us.group(2) + ")" + part[m.end():]
         out.append(part)
     return "".join(out)

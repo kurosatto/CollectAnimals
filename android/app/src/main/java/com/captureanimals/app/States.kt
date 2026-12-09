@@ -161,8 +161,10 @@ object States {
     }
 }
 
-private val usMeasure = Regex("(?:about |up to |over |under )?\\d[\\d.,]*(?:\\s*[–-]\\s*\\d[\\d.,]*)?\\s*" +
-    "(?:ft|feet|foot|in|inches|inch|lb|lbs|oz|yards?|yd|miles?|mi|tons?)\\b")
+private const val QUALIFIER = "(?:[Aa]bout|[Uu]p to|[Oo]ver|[Uu]nder|[Ll]ess than|[Mm]ore than) "
+private val usMeasure = Regex("($QUALIFIER)?(\\d[\\d.,]*(?:\\s*[–-]\\s*\\d[\\d.,]*)?\\s*" +
+    "(?:ft|feet|foot|in|inches|inch|lb|lbs|oz|yards?|yd|miles?|mi|tons?)\\b)")
+private val leadingQualifier = Regex("^$QUALIFIER")
 private val metric = Regex("\\(([^()]*?\\b(?:mm|cm|m|km|mg|g|kg|t|grams?)\\b[^()]*)\\)")
 private val partBreak = Regex(",\\s+|;\\s*")
 
@@ -179,8 +181,11 @@ fun metricFirst(text: String): String {
         val m = metric.find(part) ?: return part
         val us = usMeasure.find(part) ?: return part
         if (usMeasure.findAll(part).count() != 1 || usMeasure.containsMatchIn(m.groupValues[1]) || us.range.last >= m.range.first) return part
-        return part.substring(0, us.range.first) + m.groupValues[1] + part.substring(us.range.last + 1, m.range.first) +
-            "(" + us.value + ")" + part.substring(m.range.last + 1)
+        // Only the number swaps; a word before it stays put: "About 1.3 lb (600 g)" -> "About 600 g (1.3 lb)".
+        val metricText = if (us.groups[1] != null) m.groupValues[1].replace(leadingQualifier, "") else m.groupValues[1]
+        val number = us.groups[2]!!
+        return part.substring(0, number.range.first) + metricText + part.substring(us.range.last + 1, m.range.first) +
+            "(" + number.value + ")" + part.substring(m.range.last + 1)
     }
     for (b in partBreak.findAll(text)) {
         out.append(swap(text.substring(at, b.range.first))).append(b.value)
