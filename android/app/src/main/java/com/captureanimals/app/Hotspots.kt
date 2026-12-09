@@ -32,8 +32,13 @@ fun milesBetween(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double
     return 3958.8 * 2 * asin(sqrt(h))
 }
 
-fun formatMiles(m: Double): String = when {
-    m < 1 -> "under 1 mi"
-    m < 10 -> "${(m * 10).roundToInt() / 10.0} mi"
-    else -> "${m.roundToInt()} mi"
+/** "3.2 mi"; in kilometres ("5.2 km") for places outside the US. */
+fun formatMiles(m: Double, metric: Boolean = false): String {
+    val d = if (metric) m * 1.609344 else m
+    val unit = if (metric) "km" else "mi"
+    return when {
+        d < 1 -> "under 1 $unit"
+        d < 10 -> "${(d * 10).roundToInt() / 10.0} $unit"
+        else -> "${d.roundToInt()} $unit"
+    }
 }

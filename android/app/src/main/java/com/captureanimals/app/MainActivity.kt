@@ -302,7 +302,8 @@ fun App(vm: GameViewModel = viewModel(), social: SocialViewModel = viewModel(), 
                 }
                 key == "parks" && dex != null -> {
                     BackHandler { parksOpen = false }
-                    HotspotsScreen(info, dex, state.collection, onOpenDex = { dexSlug = it })
+                    HotspotsScreen(info, dex, state.collection, onOpenDex = { dexSlug = it },
+                        metric = state.states.firstOrNull { it.code == state.stateCode }?.region.let { it != null && it != "usa" })
                 }
                 key == "collection" -> {
                     val sets = remember(state.sets, info, dex, state.stateCode) {

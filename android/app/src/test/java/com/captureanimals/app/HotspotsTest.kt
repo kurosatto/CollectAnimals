@@ -35,5 +35,7 @@ class HotspotsTest {
         assertEquals("under 1 mi", formatMiles(0.4))
         assertEquals("3.2 mi", formatMiles(3.24))
         assertEquals("27 mi", formatMiles(26.6))
+        assertEquals("5.2 km", formatMiles(3.24, metric = true))
+        assertEquals("under 1 km", formatMiles(0.4, metric = true))
     }
 }
