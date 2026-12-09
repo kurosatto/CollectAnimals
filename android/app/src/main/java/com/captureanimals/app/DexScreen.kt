@@ -106,7 +106,10 @@ fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets
                 Column(Modifier.padding(16.dp)) {
                     Text("Fun facts", style = MaterialTheme.typography.labelLarge, color = rarityColor(s.rarity))
                     // Same as the web page: the facts are the reward for catching it.
-                    if (badge == null) TabIcon("ui_ic_lock", Modifier.padding(top = 4.dp).size(20.dp))
+                    if (badge == null) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TabIcon("ui_ic_lock", Modifier.size(20.dp))
+                        Text("  Capture it to read its fun facts.", style = MaterialTheme.typography.bodyMedium)
+                    }
                     else {
                         val context = LocalContext.current
                         val facts = remember(s.slug, details.funFact) {
@@ -130,9 +133,8 @@ fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets
         }
         details?.activeTime?.takeIf { it.isNotBlank() }?.let { LabeledLine("Most active", it) }
         details?.spottingTip?.takeIf { it.isNotBlank() }?.let { LabeledLine("Spotting tip", it) }
-        if (dex.parks.isNotEmpty()) {
-            LabeledLine("Hotspots", dex.hotspotsFor(s.slug).joinToString(", ").ifEmpty { "—" })
-        }
+        // No known parks for this animal (many in Europe): leave the line out, as on the website.
+        dex.hotspotsFor(s.slug).takeIf { it.isNotEmpty() }?.let { LabeledLine("Hotspots", it.joinToString(", ")) }
         if (sets.isNotEmpty()) LabeledLine("Sets", sets.joinToString(", "))
         // A grid step of 0.25° is about 25 km; NC's finer 0.125° grid is about 12 km.
         val km = (dex.ranges.step * 100).roundToInt()
