@@ -876,7 +876,7 @@
     <dl>
       <dt>Most active</dt><dd id="dex-active"></dd>
       <dt>Spotting tip</dt><dd id="dex-tip"></dd>
-      <dt>Hotspots</dt><dd id="dex-hotspots"></dd>
+      <dt id="dex-hotspots-dt">Hotspots</dt><dd id="dex-hotspots"></dd>
       <dt id="dex-sets-dt">Sets</dt><dd id="dex-sets"></dd>
       <dt id="dex-games-dt">Minigames</dt><dd id="dex-games"></dd>
       <dt>Size</dt><dd id="dex-size"></dd>
@@ -2062,7 +2062,9 @@ async function openDex(key, num, caught, stateCode = myState.code) {
   else icoText($("dex-safety"), "warn", (d.safety === "danger" ? "Dangerous: " : "") + (d.safety_note || "") + dist);
   $("dex-active").textContent = d.active_time || "Unknown";
   $("dex-tip").textContent = d.spotting_tip || "—";
-  $("dex-hotspots").textContent = d.hotspots.length ? d.hotspots.join(", ") : "—";
+  // No known parks (some European animals): leave the row out instead of showing "—".
+  $("dex-hotspots").textContent = d.hotspots.join(", ");
+  $("dex-hotspots-dt").hidden = $("dex-hotspots").hidden = !d.hotspots.length;
   $("dex-sets").textContent = (d.sets || []).join(", ");
   $("dex-sets-dt").hidden = $("dex-sets").hidden = !d.sets?.length;
   // The minigames this animal can play as, once you know what it is.
@@ -2074,7 +2076,7 @@ async function openDex(key, num, caught, stateCode = myState.code) {
   $("dex-weight").textContent = d.weight || "Unknown";
   const facts = d.facts?.length ? d.facts : d.fun_fact ? [d.fun_fact] : [];
   $("dex-fact").innerHTML = "";
-  if (!facts.length) $("dex-fact").append(ico("lock"));
+  if (!facts.length) $("dex-fact").append(ico("lock"), s.revealed ? "" : " Capture it, or have a friend capture it, to read its fun facts.");
   else {
     const ul = el("ul", "facts");
     ul.append(...facts.map((f) => el("li", "", f)));
