@@ -1500,6 +1500,8 @@ async function loadAnimalNames() {
       words: foldName(name + " " + (words || "")).split(" ") }));
     const species = d.names.map(([name, sci]) => ({ label: sci, name, sci,
       words: foldName(name + " " + sci).split(" "), full: foldName(name) }));
+    // Animals of each part of the world (usa, europe, asia) come first for players there.
+    for (const [region, at] of Object.entries(d.regions || {})) for (const i of at) if (species[i]) (species[i].regions ||= new Set()).add(region);
     return { groups, species, about: d.about };
   }).catch((err) => { animalNames = null; throw err; });
   return animalNames;
@@ -1509,14 +1511,16 @@ function searchNames(list, q, max = 8) {
   if (!words.length) return [];
   const fits = (e) => words.every((w) => e.words.some((x) => x.startsWith(w)));
   const whole = foldName(q);
-  const starts = [], others = [];
+  const region = myState.region || "usa";
+  const localStarts = [], starts = [], local = [], others = [];
   for (const e of list.species) {
     if (!fits(e)) continue;
-    (e.full.startsWith(whole) ? starts : others).push(e);
-    if (starts.length >= max) break;
+    const here = e.regions && e.regions.has(region);
+    (e.full.startsWith(whole) ? (here ? localStarts : starts) : (here ? local : others)).push(e);
+    if (localStarts.length >= max) break;
   }
   const groups = list.groups.filter(fits).slice(0, 3);
-  return [...starts, ...groups, ...others].slice(0, max);
+  return [...localStarts, ...local.slice(0, 3), ...starts, ...groups, ...local.slice(3), ...others].slice(0, max);
 }
 let shareTraining = false;
 let myPrivacy = { show_in_feed: true, is_private: false };

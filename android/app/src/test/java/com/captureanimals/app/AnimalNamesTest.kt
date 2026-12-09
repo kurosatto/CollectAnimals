@@ -30,6 +30,16 @@ class AnimalNamesTest {
     }
 
     @Test
+    fun animalsOfThePlayersRegionComeFirst() {
+        val world = AnimalNames.parse("""{"about": "t", "groups": [],
+            "names": [["American Robin", "Turdus migratorius", "songbird"],
+                      ["European Robin", "Erithacus rubecula", "songbird"]],
+            "regions": {"usa": [0], "europe": [1]}}""")
+        assertEquals("Turdus migratorius", world.search("robin").first().label)
+        assertEquals("Erithacus rubecula", world.search("robin", region = "europe").first().label)
+    }
+
+    @Test
     fun foldsAccentsAndPunctuation() {
         assertEquals("cafe s bird", fold("Café's  Bird!"))
         assertEquals(listOf("Odocoileus hemionus"), names.search("MULE-deer").map { it.label })
