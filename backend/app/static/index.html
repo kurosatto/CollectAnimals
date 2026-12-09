@@ -3335,6 +3335,22 @@ function forgetOfflineData() {
 }
 if ("serviceWorker" in navigator && window.isSecureContext) {
   addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  // First visit: the game data the page loaded before the service worker took over isn't
+  // saved for offline yet, so the Field Guide came up empty offline until a second visit.
+  // Ask for the same data and sprites once more through the worker, which keeps a copy
+  // (the browser's own cache answers most of them, so it's cheap).
+  if (!navigator.serviceWorker.controller) {
+    navigator.serviceWorker.addEventListener("controllerchange", () => setTimeout(() => {
+      // A few seconds later, so requests still in flight have finished and are listed.
+      const data = (p) => /^\/(me|states|species|map|hotspots|friends|sprites|maps)(\/|$)/.test(p) && !/^\/species\/[^/]+\/photos/.test(p);
+      const seen = new Set(["/states"]);
+      for (const e of performance.getEntriesByType("resource")) {
+        const u = new URL(e.name);
+        if (u.origin === location.origin && data(u.pathname)) seen.add(u.pathname + u.search);
+      }
+      for (const path of seen) fetch(path, token ? { headers: { Authorization: `Bearer ${token}` } } : {}).catch(() => {});
+    }, 3000), { once: true });
+  }
 }
 const showOffline = () => $("offline").classList.toggle("hidden", navigator.onLine);
 addEventListener("online", showOffline); addEventListener("offline", showOffline); showOffline();
