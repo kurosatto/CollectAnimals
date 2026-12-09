@@ -46,6 +46,7 @@
   #result.win { border-color:var(--accent); }
   /* Scrolled to after Identify; keep it clear of the sticky app bar. */
   #result { scroll-margin-top:62px; }
+  #result button.again { display:flex; margin:14px auto 2px; }
   /* Fingers: the small chip-style buttons (Field Guide and feed filters, habitat buttons,
      likes, Shop) were 24-27 px tall, easy to miss. At least 34 px on touch screens. */
   @media (pointer:coarse) {
@@ -1246,7 +1247,27 @@ function showCapture(r, file, box) {
     };
     p.after(b);
   }
+  // Ready for the next animal without scrolling back up: clears this one and, on a
+  // phone, opens the camera like the shutter tab does.
+  const again = elIco("button", "again ghost", "tab_capture", "Capture another");
+  again.type = "button";
+  again.onclick = () => {
+    captureReset();
+    window.scrollTo({ top: 0 });
+    if (matchMedia("(pointer:coarse)").matches) $("photo-camera").click();
+  };
+  box.append(again);
   loadCollection(); loadFeed();
+}
+
+// Back to an empty Capture screen: no photo, no crop box, no answer.
+function captureReset() {
+  chosenPhoto = null;
+  for (const id of ["photo-camera", "photo-library"]) $(id).value = "";
+  $("photo-name").textContent = "";
+  cropOpen(null);
+  $("result").classList.add("hidden");
+  $("result").innerHTML = "";
 }
 
 // Safety for animals rated caution or danger: how far back to stay, the
