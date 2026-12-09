@@ -129,5 +129,8 @@ class StatesTest {
         val odd = "3.5 in long (9 cm) with a 11–13 in wingspan (28–33 cm)"
         assertEquals(odd, metricFirst(odd))
         assertEquals("", metricFirst(""))
+        assertEquals("75–105 cm long (2.5–3.5 ft), about 61 cm (2 ft) tall at shoulder",
+            metricFirst("2.5–3.5 ft long (75–105 cm), about 2 ft tall at shoulder"))
+        assertEquals("females 410–820 kg (900–1,800 lb)", metricFirst("females 900–1,800 lb"))
     }
 }

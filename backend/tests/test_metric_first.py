@@ -13,6 +13,13 @@ def test_metric_goes_first():
         "56–74 cm long (22–29 in), wingspan about 102 cm (40 in)"
 
 
+def test_us_only_measures_get_worked_out():
+    assert metric_first("3–4.5 ft long (95–135 cm), 2–2.5 ft tall at shoulder") == \
+        "95–135 cm long (3–4.5 ft), 61–76 cm (2–2.5 ft) tall at shoulder"
+    assert metric_first("about 6 ft wingspan") == "about 1.8 m (6 ft) wingspan"
+    assert metric_first("females 900–1,800 lb") == "females 410–820 kg (900–1,800 lb)"
+
+
 def test_irregular_text_is_left_alone():
     for text in ("3.5 in long (9 cm) with a 11–13 in wingspan (28–33 cm)", "Up to 7 in tall and 10 in across (18 x 25 cm)",
                  "Tiny", "", None):
