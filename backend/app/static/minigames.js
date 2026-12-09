@@ -150,7 +150,7 @@ function mgShopBar(list) {
   const bar = mgEl("div", "mg-shopbar"), open = mgStore.get("shop") === "1";
   const btn = open ? mgEl("button", "mg-back", "Close shop") : mgWith("button", "mg-back mg-shopbtn", "shop", "Shop");
   btn.onclick = () => { mgStore.set("shop", open ? "0" : "1"); mgList(); };
-  bar.append(mgWith("b", "mg-coins", "coin", `${d.coins} coins`), btn);
+  bar.append(mgWith("b", "mg-coins", "coin", mgCoins(d.coins)), btn);
   list.append(bar);
   if (!open) return;
   const shop = mgEl("div", "mg-shop");
@@ -718,6 +718,9 @@ function mgMix(a, b, u) {
   const h = (s, i) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
   return `rgb(${[0, 1, 2].map((i) => Math.round(h(a, i) + (h(b, i) - h(a, i)) * u)).join(",")})`;
 }
+// "1 coin", "30 coins".
+const mgCoins = (n) => `${n} coin${n === 1 ? "" : "s"}`;
+
 function mgList() {
   mgBuild();
   const list = document.getElementById("mg-list");
@@ -2634,7 +2637,7 @@ function mgHud(c, r) {
     mgPanel(c, [["Practice complete!", 15, "#9be59b"], ["Now play it for real to earn points.", 11, "#ffd28a"], ["Tap to practise from the start", 10, "#cfe"]], top);
   } else if (r.mode === "over") {
     const lines = [[(P && P.why && P.why[r.why]) || (r.why === "bee" ? "Ouch, a bee!" : r.why === "missed" ? "Three got away!" : "Bump!"), 15], [`You made it ${r.pct}% of the way`, 12, "#ffd28a"]];
-    if (r.points) lines.push([`${r.points} points${r.coins ? `  +${r.coins} coins` : ""}`, 11, "#ffd28a"]);
+    if (r.points) lines.push([`${r.points} points${r.coins ? `  +${mgCoins(r.coins)}` : ""}`, 11, "#ffd28a"]);
     lines.push([r.newBest ? "That's your best yet!" : `Best: ${r.rec.pct}%`, 11, r.newBest ? "#9be59b" : "#fff"]);
     lines.push(["Tap to try again", 10, "#cfe"]);
     mgPanel(c, lines, Math.min(top, MG_H - 8 - (lines.length * 16 + 14)));
@@ -2643,7 +2646,7 @@ function mgHud(c, r) {
                    [`${r.score} of ${r.total} ${g.key === "pool" || g.key === "claw" ? word : g.thing[1]} × ${r.p.tempo} speed bonus`, 10]];
     if (g.key === "river" && r.litter) lines.push([`You cleaned up ${r.litter} piece${r.litter === 1 ? "" : "s"} of litter`, 10]);
     if (r.score >= r.total) lines.push(["You got every one!", 11, "#9be59b"]);
-    if (r.coins) lines.push([`+${r.coins} coins`, 11, "#ffd28a"]);
+    if (r.coins) lines.push([`+${mgCoins(r.coins)}`, 11, "#ffd28a"]);
     if (r.newBest) lines.push(["Your best score yet!", 11, "#9be59b"]);
     else if (r.animalBest) lines.push([`Your best with this animal! (Best ever: ${r.rec.points})`, 10, "#9be59b"]);
     else lines.push([`Best: ${r.rec.points} as ${mgA(r.rec.who)}`, 10]);
