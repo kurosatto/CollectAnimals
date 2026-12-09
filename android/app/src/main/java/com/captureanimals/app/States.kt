@@ -167,6 +167,29 @@ private val usMeasure = Regex("($QUALIFIER)?(\\d[\\d.,]*(?:\\s*[–-]\\s*\\d[\\d
 private val leadingQualifier = Regex("^$QUALIFIER")
 private val metric = Regex("\\(([^()]*?\\b(?:mm|cm|m|km|mg|g|kg|t|grams?)\\b[^()]*)\\)")
 private val partBreak = Regex(",\\s+|;\\s*")
+private val metricUnit = Regex("\\d\\s*(?:mm|cm|m|km|mg|g|kg|t)\\b")
+private val toMetric = mapOf("ft" to (0.3048 to "m"), "feet" to (0.3048 to "m"), "foot" to (0.3048 to "m"),
+    "yard" to (0.9144 to "m"), "yards" to (0.9144 to "m"), "yd" to (0.9144 to "m"),
+    "in" to (2.54 to "cm"), "inch" to (2.54 to "cm"), "inches" to (2.54 to "cm"),
+    "lb" to (0.45359 to "kg"), "lbs" to (0.45359 to "kg"), "oz" to (28.3495 to "g"),
+    "mile" to (1.60934 to "km"), "miles" to (1.60934 to "km"), "mi" to (1.60934 to "km"))
+private val usNumbers = Regex("([\\d.,]+)(?:\\s*([–-])\\s*([\\d.,]+))?\\s*([a-z]+)")
+
+/** "2–2.5 ft" -> "61–76 cm", "900–1,800 lb" -> "410–820 kg"; null if it can't tell. Same as the server's dex._to_metric. */
+internal fun usToMetric(measure: String): String? {
+    val m = usNumbers.matchEntire(measure) ?: return null
+    var (factor, unit) = toMetric[m.groupValues[4]] ?: return null
+    var nums = listOf(m.groupValues[1], m.groupValues[3]).filter { it.isNotEmpty() }
+        .map { (it.replace(",", "").toDoubleOrNull() ?: return null) * factor }
+    if (unit == "m" && (nums.maxOrNull() ?: 0.0) < 1) { nums = nums.map { it * 100 }; unit = "cm" }
+    if (unit == "kg" && (nums.maxOrNull() ?: 0.0) < 1) { nums = nums.map { it * 1000 }; unit = "g" }
+    fun fmt(n: Double): String = when {
+        n >= 100 -> "%,d".format(java.util.Locale.US, (Math.round(n / 10.0) * 10))
+        n < 10 -> "%.1f".format(java.util.Locale.US, n).trimEnd('0').trimEnd('.')
+        else -> Math.round(n).toString()
+    }
+    return nums.joinToString(m.groupValues[2]) { fmt(it) } + " " + unit
+}
 
 /**
  * Sizes are written US units first, "8–10 in long (20–25 cm)"; outside the US the
@@ -178,8 +201,15 @@ fun metricFirst(text: String): String {
     val out = StringBuilder()
     var at = 0
     fun swap(part: String): String {
-        val m = metric.find(part) ?: return part
         val us = usMeasure.find(part) ?: return part
+        val m = metric.find(part)
+        if (m == null) {
+            // A US measure with no metric beside it ("2 ft tall at shoulder"): work it out.
+            if (usMeasure.findAll(part).count() != 1 || metricUnit.containsMatchIn(part)) return part
+            val number = us.groups[2]!!
+            val worked = usToMetric(number.value) ?: return part
+            return part.substring(0, number.range.first) + "$worked (${number.value})" + part.substring(us.range.last + 1)
+        }
         if (usMeasure.findAll(part).count() != 1 || usMeasure.containsMatchIn(m.groupValues[1]) || us.range.last >= m.range.first) return part
         // Only the number swaps; a word before it stays put: "About 1.3 lb (600 g)" -> "About 600 g (1.3 lb)".
         val metricText = if (us.groups[1] != null) m.groupValues[1].replace(leadingQualifier, "") else m.groupValues[1]

@@ -187,6 +187,32 @@ _US_MEASURE = re.compile(r"(" + _QUALIFIER + r")?(\d[\d.,]*(?:\s*[–-]\s*\d[\d.
 _METRIC = re.compile(r"\(([^()]*?\b(?:mm|cm|m|km|mg|g|kg|t|grams?)\b[^()]*)\)")
 
 
+_METRIC_UNIT = re.compile(r"\d\s*(?:mm|cm|m|km|mg|g|kg|t)\b")
+_TO_METRIC = {"ft": (0.3048, "m"), "feet": (0.3048, "m"), "foot": (0.3048, "m"), "yard": (0.9144, "m"), "yards": (0.9144, "m"),
+              "yd": (0.9144, "m"), "in": (2.54, "cm"), "inch": (2.54, "cm"), "inches": (2.54, "cm"),
+              "lb": (0.45359, "kg"), "lbs": (0.45359, "kg"), "oz": (28.3495, "g"),
+              "mile": (1.60934, "km"), "miles": (1.60934, "km"), "mi": (1.60934, "km")}
+
+
+def _to_metric(measure: str) -> str | None:
+    """"2–2.5 ft" -> "60–75 cm", "900–1,800 lb" -> "410–820 kg"; None if it can't tell."""
+    m = re.fullmatch(r"([\d.,]+)(?:\s*([–-])\s*([\d.,]+))?\s*([a-z]+)", measure)
+    if not m or m.group(4) not in _TO_METRIC:
+        return None
+    factor, unit = _TO_METRIC[m.group(4)]
+    nums = [float(n.replace(",", "")) * factor for n in (m.group(1), m.group(3)) if n]
+    if unit == "m" and max(nums) < 1:
+        nums, unit = [n * 100 for n in nums], "cm"
+    if unit == "kg" and max(nums) < 1:
+        nums, unit = [n * 1000 for n in nums], "g"
+
+    def fmt(n: float) -> str:
+        if n >= 100:
+            return f"{round(n, -1):,.0f}"
+        return f"{n:.1f}".rstrip("0").rstrip(".") if n < 10 else f"{n:.0f}"
+    return (m.group(2) or "").join(fmt(n) for n in nums) + " " + unit
+
+
 def metric_first(text: str | None) -> str | None:
     if not text:
         return text
@@ -200,5 +226,10 @@ def metric_first(text: str | None) -> str | None:
             # "About 600 g (1.3 lb)", "Less than 1 oz (under 28 g)" -> "Less than 28 g (1 oz)".
             metric = re.sub("^" + _QUALIFIER, "", m.group(1)) if us.group(1) else m.group(1)
             part = part[:us.start(2)] + metric + part[us.end():m.start()] + "(" + us.group(2) + ")" + part[m.end():]
+        elif us and not m and len(_US_MEASURE.findall(part)) == 1 and not _METRIC_UNIT.search(part):
+            # A US measure with no metric beside it ("2 ft tall at shoulder"): work it out.
+            metric = _to_metric(us.group(2))
+            if metric:
+                part = part[:us.start(2)] + f"{metric} ({us.group(2)})" + part[us.end():]
         out.append(part)
     return "".join(out)
