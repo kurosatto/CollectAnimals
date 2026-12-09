@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HotspotsScreen(info: ModelInfo, dex: FieldGuide, collection: Map<String, Badge>,
-                   onOpenDex: (String) -> Unit, onBack: (() -> Unit)? = null) {
+                   onOpenDex: (String) -> Unit, onBack: (() -> Unit)? = null, metric: Boolean = false) {
     if (onBack != null) BackHandler(onBack = onBack)
     val parks = remember(dex) { dex.parks.sortedByDescending { it.species.size } }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -117,7 +117,7 @@ fun HotspotsScreen(info: ModelInfo, dex: FieldGuide, collection: Map<String, Bad
                     Text(if (r.fresh == 0) "All captured" else "${r.fresh} new animal${if (r.fresh == 1) "" else "s"}",
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     r.miles?.let {
-                        Text(formatMiles(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                        Text(formatMiles(it, metric), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                     }
                 }
             }

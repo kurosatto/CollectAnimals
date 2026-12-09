@@ -3235,8 +3235,10 @@ function rankHotspots(pos) {
   }).sort((a, b) => b.score - a.score || b.h.species.length - a.h.species.length);
 }
 
+// Kilometres for places outside the US.
 function fmtMiles(m) {
-  return m < 1 ? "under 1 mi" : m < 10 ? `${m.toFixed(1)} mi` : `${Math.round(m)} mi`;
+  const metric = (myState.region || "usa") !== "usa", d = metric ? m * 1.609344 : m, u = metric ? "km" : "mi";
+  return d < 1 ? `under 1 ${u}` : d < 10 ? `${d.toFixed(1)} ${u}` : `${Math.round(d)} ${u}`;
 }
 
 function drawHotList() {
