@@ -12,26 +12,37 @@ import java.text.Normalizer
  * answer helps train the identifier; it never counts for a badge. Same list and
  * search as the website.
  */
-data class AnimalName(val label: String, val name: String, val scientific: String?, val words: List<String>) {
+data class AnimalName(val label: String, val name: String, val scientific: String?, val words: List<String>,
+                      val regions: Set<String> = emptySet()) {
     val isGroup get() = scientific == null
     internal val folded = fold(name)
 }
 
 class AnimalNames(val groups: List<AnimalName>, val species: List<AnimalName>, val about: String) {
-    /** Every typed word must start a word of the name; names that start with the whole text come first. */
-    fun search(query: String, max: Int = 8): List<AnimalName> {
+    /**
+     * Every typed word must start a word of the name; names that start with the whole text
+     * come first, and animals of the player's [region] (usa, europe, asia) before others.
+     */
+    fun search(query: String, max: Int = 8, region: String = "usa"): List<AnimalName> {
         val words = fold(query).split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
         val whole = fold(query)
         fun fits(e: AnimalName) = words.all { w -> e.words.any { it.startsWith(w) } }
+        val localStarts = mutableListOf<AnimalName>()
         val starts = mutableListOf<AnimalName>()
+        val local = mutableListOf<AnimalName>()
         val others = mutableListOf<AnimalName>()
         for (e in species) {
             if (!fits(e)) continue
-            if (e.folded.startsWith(whole)) starts += e else others += e
-            if (starts.size >= max) break
+            val here = region in e.regions
+            when {
+                e.folded.startsWith(whole) -> if (here) localStarts += e else starts += e
+                here -> local += e
+                else -> others += e
+            }
+            if (localStarts.size >= max) break
         }
-        return (starts + groups.filter(::fits).take(3) + others).take(max)
+        return (localStarts + local.take(3) + starts + groups.filter(::fits).take(3) + local.drop(3) + others).take(max)
     }
 
     companion object {
@@ -45,12 +56,19 @@ class AnimalNames(val groups: List<AnimalName>, val species: List<AnimalName>, v
                 val name = a.getString(1)
                 AnimalName(GROUP + a.getString(0), name, null, fold(name + " " + a.optString(2)).split(' '))
             }
+            val regionsAt = HashMap<Int, MutableSet<String>>()
+            o.optJSONObject("regions")?.let { r ->
+                for (region in r.keys()) {
+                    val at = r.getJSONArray(region)
+                    for (j in 0 until at.length()) regionsAt.getOrPut(at.getInt(j)) { mutableSetOf() } += region
+                }
+            }
             val n = o.getJSONArray("names")
             val species = List(n.length()) { i ->
                 val a = n.getJSONArray(i)
                 val name = a.getString(0)
                 val sci = a.getString(1)
-                AnimalName(sci, name, sci, fold("$name $sci").split(' '))
+                AnimalName(sci, name, sci, fold("$name $sci").split(' '), regionsAt[i].orEmpty())
             }
             return AnimalNames(groups, species, o.optString("about"))
         }

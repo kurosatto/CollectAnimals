@@ -281,7 +281,7 @@ fun App(vm: GameViewModel = viewModel(), social: SocialViewModel = viewModel(), 
                 key == "catch" || key == "capture" -> {
                     val animals = remember(info, dex, state.collection) { habitatAnimals(info, dex, state.collection) }
                     CatchScreen(state, animals, vm::capture, vm::dismissResult, vm::pick, vm::saveWhereWhen, vm::chooseState,
-                        vm::changeCaptureState, NameActions(vm::animalNames, vm::nameAnimal),
+                        vm::changeCaptureState, NameActions(vm::animalNames, vm::nameAnimal) { state.states.firstOrNull { it.code == state.stateCode }?.region ?: "usa" },
                         capture = key == "capture", cameraAsk = cameraAsk) { dexSlug = it }
                 }
                 key == "social" -> Column(Modifier.fillMaxSize()) {
@@ -621,7 +621,8 @@ fun PickPanel(r: CaptureResult, onPick: (String?) -> Unit) {
 }
 
 /** Loads the bundled name list and sends the player's pick (GameViewModel). */
-class NameActions(val load: suspend () -> AnimalNames?, val onName: (AnimalName) -> Unit)
+/** [region]: the part of the world on screen (usa, europe, asia), whose animals the search puts first. */
+class NameActions(val load: suspend () -> AnimalNames?, val onName: (AnimalName) -> Unit, val region: () -> String = { "usa" })
 
 /**
  * "What was it?": type to search the big name list (or tap a broad group) and pick
@@ -642,7 +643,7 @@ fun NamePanel(naming: NameActions, sharing: Boolean, signedIn: Boolean, key: Any
             style = MaterialTheme.typography.labelLarge)
         androidx.compose.material3.OutlinedTextField(query, { query = it }, singleLine = true,
             modifier = Modifier.fillMaxWidth(), placeholder = { Text("Type an animal, like robin or beetle") })
-        val hits = remember(query, list) { if (query.isBlank()) list.groups.take(8) else list.search(query) }
+        val hits = remember(query, list) { if (query.isBlank()) list.groups.take(8) else list.search(query, region = naming.region()) }
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             hits.forEach { e ->
                 OutlinedButton(enabled = !sent, onClick = { sent = true; naming.onName(e) }) {

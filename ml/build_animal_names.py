@@ -173,6 +173,26 @@ def guess_group(common_name: str, category: str) -> str:
     return CATEGORY_GROUP.get(category, "animal")
 
 
+def add_regions(data: dict) -> None:
+    """data["regions"]: for each part of the world (usa, europe, asia), the positions in
+    data["names"] of the animals in its places' lists, so a search can put the
+    player's local animals first ("robin" -> European Robin for a player in Europe)."""
+    states = json.loads((SPECIES / "states.json").read_text(encoding="utf-8"))["states"]
+    where: dict[str, set[str]] = {}
+    for st in states:
+        p = SPECIES / st["species"]
+        if not p.exists():
+            continue
+        with p.open(encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                where.setdefault(row["scientific_name"].strip(), set()).add(st.get("region") or "usa")
+    regions: dict[str, list[int]] = {}
+    for i, n in enumerate(data["names"]):
+        for r in where.get(n[1], ()):
+            regions.setdefault(r, []).append(i)
+    data["regions"] = dict(sorted(regions.items()))
+
+
 def add_game(path: Path) -> None:
     """Append the game's animals that the list doesn't have yet (new states or countries)."""
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -189,6 +209,7 @@ def add_game(path: Path) -> None:
                 added += 1
     if "every animal in the game" not in data["about"]:
         data["about"] += " Plus every animal in the game."
+    add_regions(data)
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"added {added} game animals -> {len(data['names'])} names in {path}")
 
@@ -283,6 +304,7 @@ def main() -> None:
         "groups": groups,
         "names": entries,
     }
+    add_regions(out)
     args.out.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"{len(entries)} names ({kept} by sightings), {len(groups)} groups -> {args.out}")
 
