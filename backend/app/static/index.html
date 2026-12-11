@@ -2194,7 +2194,14 @@ function photoCard(p, { showSpecies = false, onChange, compact = false } = {}) {
 let viewerClosed = null;
 function openViewer(p, onClose, onDeleted) {
   const v = $("viewer"), side = $("viewer-side"), img = $("viewer-img");
-  img.src = p.url;
+  // The grid's smaller copy (already loaded) shows at once; the full photo takes over when it arrives.
+  img.src = thumbUrl(p.url, 512);
+  img.dataset.photo = p.id;
+  if (img.src !== new URL(p.url, location.href).href) {
+    const full = new Image();
+    full.onload = () => { if (img.dataset.photo === String(p.id)) img.src = p.url; };
+    full.src = p.url;
+  }
   img.alt = p.species.common_name || "Animal photo";
   side.innerHTML = "";
   const name = el("h3", "", p.species.common_name || "Animal photo");
@@ -2238,6 +2245,7 @@ function openViewer(p, onClose, onDeleted) {
 $("viewer-close").onclick = () => $("viewer").close();
 $("viewer").addEventListener("close", () => {
   $("viewer-img").removeAttribute("src");
+  delete $("viewer-img").dataset.photo;
   const done = viewerClosed; viewerClosed = null; done?.();
 });
 // Tapping the dark area around the photo closes it, and so does opening someone's profile.

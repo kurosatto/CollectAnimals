@@ -366,6 +366,9 @@ object Online {
     internal fun thumbPath(path: String, maxSide: Int): String =
         if (path.startsWith("/media/") && '?' !in path && maxSide in 1..800) "$path?w=$maxSide" else path
 
+    /** The biggest copy of [path] already loaded at a smaller size, if any (no network). */
+    fun cached(path: String): Bitmap? = listOf(1600, 800, 512, 320, 256).firstNotNullOfOrNull { images.get("$it $path") }
+
     /** The biggest power of two that keeps the longer side at least [maxSide]. */
     internal fun sampleSize(width: Int, height: Int, maxSide: Int): Int {
         var sample = 1
