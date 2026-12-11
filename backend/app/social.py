@@ -15,10 +15,13 @@ Rules:
 
 from __future__ import annotations
 
+import functools
+import io
 import math
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
+from PIL import Image
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.orm import Session
@@ -602,16 +605,45 @@ def delete_comment(comment_id: int, user: User = Depends(current_user), db: Sess
     return Response(status_code=204)
 
 
+# Thumbnail widths a client may ask /media for (?w=): grids and feed cards don't
+# need the full 1600 px photo. Made on the fly, so nothing extra is stored.
+MEDIA_WIDTHS = (256, 512, 800)
+
+
+@functools.lru_cache(maxsize=256)
+def _shrunk(key: str, w: int) -> bytes | None:
+    """The photo scaled down to fit w x w (as JPEG), or None when it's already that small."""
+    data = get_storage().get(key)
+    if data is None:
+        return None
+    with Image.open(io.BytesIO(data)) as im:
+        if max(im.size) <= w:
+            return None
+        im = im.convert("RGB")
+        im.thumbnail((w, w))
+        out = io.BytesIO()
+        im.save(out, "JPEG", quality=82, optimize=True)
+        return out.getvalue()
+
+
 @router.get("/media/{key}", include_in_schema=False)
-def media(key: str, db: Session = Depends(get_db)):
+def media(key: str, w: int | None = Query(None), db: Session = Depends(get_db)):
     """Serve album photos from local storage. Keys are random, and only photos
-    someone has put in their album are served; other captures stay private."""
+    someone has put in their album are served; other captures stay private.
+    ?w=256, 512 or 800 gives a smaller copy for thumbnails."""
     shown = db.scalar(select(AlbumPhoto.id).join(Capture, Capture.id == AlbumPhoto.capture_id)
                       .where(Capture.image_path == key).limit(1))
+    data = None
     try:
         data = get_storage().get(key) if shown else None
+        if data is not None and w is not None:
+            size = next((s for s in MEDIA_WIDTHS if s >= w), None)
+            small = _shrunk(key, size) if size else None
+            data = small or data
     except ValueError:
         data = None
+    except OSError:  # not a picture Pillow can read: send it as stored
+        pass
     if data is None:
         raise HTTPException(404, "Not found")
     return Response(data, media_type="image/jpeg",

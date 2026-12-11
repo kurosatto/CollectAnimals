@@ -617,3 +617,23 @@ def test_crop_uses_the_upright_photo(client, fake):
     assert seen[0].size == (100, 100)
     red, _, blue = seen[0].getpixel((50, 50))
     assert blue > 200 and red < 50
+
+
+def test_media_thumbnails(client, fake):
+    """?w= sends a smaller copy of an album photo; the full one stays the default."""
+    import io
+    from PIL import Image
+    ana = signup(client, "ana")
+    buf = io.BytesIO()
+    Image.new("RGB", (1200, 900), (90, 140, 60)).save(buf, "JPEG")
+    fake.next = [Prediction("coyote", 0.95)]
+    r = client.post("/captures", headers=ana, files={"photo": ("p.jpg", buf.getvalue(), "image/jpeg")})
+    assert r.status_code == 201, r.text
+    url = client.get("/me/album", headers=ana).json()["photos"][0]["url"]
+    full = Image.open(io.BytesIO(client.get(url).content))
+    assert max(full.size) == 1200
+    small = client.get(url + "?w=300")
+    assert small.status_code == 200
+    assert Image.open(io.BytesIO(small.content)).size == (512, 384)
+    # Bigger than any thumbnail size, or bigger than the photo: the photo as stored.
+    assert Image.open(io.BytesIO(client.get(url + "?w=2000").content)).size == (1200, 900)

@@ -2141,9 +2141,13 @@ const fmtDate = (d) => new Date(d + "T12:00:00").toLocaleDateString(undefined,
 // Names that would be cut off in a small tile ("Black Oystercatcher", "Northern Elephant Seal").
 function isLongName(n) { return !!n && (n.length > 14 || n.split(/[\s-]+/).some((w) => w.length >= 10)); }
 
+// A smaller copy of an album photo for grids and the feed (the server scales it, /media?w=);
+// the photo viewer still opens the full one.
+const thumbUrl = (url, px) => url && url.startsWith("/media/") ? `${url}?w=${px}` : url;
+
 function photoCard(p, { showSpecies = false, onChange, compact = false } = {}) {
   const card = el("div", "photo");
-  const img = el("img"); img.src = p.url; img.alt = p.species.common_name || "Animal photo"; img.loading = "lazy";
+  const img = el("img"); img.src = thumbUrl(p.url, 512); img.alt = p.species.common_name || "Animal photo"; img.loading = "lazy";
   if (compact) {
     // Four to a row (My photos): the photo, its name and stars; the rest is one tap away.
     const meta = el("div", "meta");
@@ -2830,7 +2834,7 @@ function feedItem(p) {
   const s = p.species;
   const row = el("div", "feed-item");
   if (p.url) {
-    const img = el("img"); img.src = p.url; img.alt = s.common_name || ""; img.loading = "lazy";
+    const img = el("img"); img.src = thumbUrl(p.url, 256); img.alt = s.common_name || ""; img.loading = "lazy";
     // The photo opens full screen; the rest of the row opens the Field Guide entry.
     img.onclick = (e) => {
       e.stopPropagation();
