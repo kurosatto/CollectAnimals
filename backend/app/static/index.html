@@ -2857,6 +2857,12 @@ function feedItem(p) {
   return entry;
 }
 
+// [km for the server, label]: miles for a US place, kilometres elsewhere. The server
+// takes 10 km at the least (places.MIN_RADIUS_KM), so 10 mi is the smallest here.
+const feedRadii = () => ((myState.region || "usa") === "usa"
+  ? [10, 15, 30, 60, 120].map((mi) => [Math.round(mi * 1.609344), `${mi} mi`])
+  : [10, 25, 50, 100, 200].map((km) => [km, `${km} km`]));
+
 async function loadFeed(more = false) {
   if (!more) { feedBefore = null; $("feed").innerHTML = ""; }
   const seg = $("feed-seg");
@@ -2870,8 +2876,12 @@ async function loadFeed(more = false) {
   $("feed-note").textContent = "";
   if (feedScope === "near") {
     const sel = el("select");
-    for (const km of [10, 25, 50, 100, 200]) {
-      const o = el("option", "", `within ${km} km`); o.value = km; o.selected = km === feedRadius; sel.append(o);
+    // Miles in the US, kilometres elsewhere; the server always takes km.
+    const radii = feedRadii();
+    const pick = radii.reduce((a, r) => (Math.abs(r[0] - feedRadius) < Math.abs(a[0] - feedRadius) ? r : a));
+    feedRadius = pick[0];
+    for (const [km, label] of radii) {
+      const o = el("option", "", `within ${label}`); o.value = km; o.selected = km === pick[0]; sel.append(o);
     }
     sel.onchange = () => {
       feedRadius = +sel.value;
@@ -2899,7 +2909,7 @@ async function loadFeed(more = false) {
     const f = await api(`/feed?${params}`);
     f.photos.forEach((p) => $("feed").append(feedItem(p)));
     if (!f.photos.length && !more) $("feed").append(el("p", "muted", params.get("scope") === "near"
-      ? `No captures within ${feedRadius} km yet. Try a bigger radius, or be the first!`
+      ? `No captures within ${(feedRadii().find((r) => r[0] === feedRadius) || [0, `${feedRadius} km`])[1]} yet. Try a bigger radius, or be the first!`
       : $("feed-uncaught").checked ? "Nothing here you haven't captured yet." : "No captures yet. Be the first!"));
     feedBefore = f.next_before;
     $("feed-more").classList.toggle("hidden", !feedBefore);
