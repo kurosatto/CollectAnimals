@@ -26,7 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.orm import Session
 
-from . import goals, naming, notices, places
+from . import goals, kind, naming, notices, places
 from .avatars import avatar_of
 from .scoring import to_local
 from . import states
@@ -580,6 +580,8 @@ def add_comment(photo_id: int, body: CommentIn, user: User = Depends(current_use
     text_ = " ".join(body.body.split())
     if not text_:
         raise HTTPException(422, "Write something first")
+    if kind.rude(text_):
+        raise HTTPException(422, kind.KIND_MESSAGE)
     now = datetime.now(timezone.utc)
     recent = [_aware(t) for t in db.scalars(select(PhotoComment.created_at).where(
         PhotoComment.user_id == user.id, PhotoComment.created_at >= now - max(w for w, _ in COMMENT_LIMITS)))]
