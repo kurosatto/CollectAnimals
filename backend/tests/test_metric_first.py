@@ -8,6 +8,7 @@ def test_metric_goes_first():
     assert metric_first("25 yards (23 m)") == "23 m (25 yards)"
     assert metric_first("Less than 1 oz (under 28 g)") == "Less than 28 g (1 oz)"
     assert metric_first("About 0.35 oz (10 g)") == "About 10 g (0.35 oz)"
+    assert metric_first("under 0.1 oz (a few grams)") == "a few grams (under 0.1 oz)"
     assert metric_first("Males up to 13 ft (4 m), females up to 10 ft (3 m)") == "Males up to 4 m (13 ft), females up to 3 m (10 ft)"
     assert metric_first("22–29 in long (56–74 cm), wingspan about 40 in (102 cm)") == \
         "56–74 cm long (22–29 in), wingspan about 102 cm (40 in)"

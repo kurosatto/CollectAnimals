@@ -214,8 +214,10 @@ fun metricFirst(text: String): String {
         // Only the number swaps; a word before it stays put: "About 1.3 lb (600 g)" -> "About 600 g (1.3 lb)".
         val metricText = if (us.groups[1] != null) m.groupValues[1].replace(leadingQualifier, "") else m.groupValues[1]
         val number = us.groups[2]!!
-        return part.substring(0, number.range.first) + metricText + part.substring(us.range.last + 1, m.range.first) +
-            "(" + number.value + ")" + part.substring(m.range.last + 1)
+        // "under 0.1 oz (a few grams)" -> "a few grams (under 0.1 oz)": no number, so the word moves too.
+        val (start, moved) = if (metricText.any { it.isDigit() }) number.range.first to number.value else us.range.first to us.value
+        return part.substring(0, start) + metricText + part.substring(us.range.last + 1, m.range.first) +
+            "(" + moved + ")" + part.substring(m.range.last + 1)
     }
     for (b in partBreak.findAll(text)) {
         out.append(swap(text.substring(at, b.range.first))).append(b.value)

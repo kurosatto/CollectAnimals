@@ -225,7 +225,10 @@ def metric_first(text: str | None) -> str | None:
             # Only the number swaps; a word before it stays put: "About 1.3 lb (600 g)" ->
             # "About 600 g (1.3 lb)", "Less than 1 oz (under 28 g)" -> "Less than 28 g (1 oz)".
             metric = re.sub("^" + _QUALIFIER, "", m.group(1)) if us.group(1) else m.group(1)
-            part = part[:us.start(2)] + metric + part[us.end():m.start()] + "(" + us.group(2) + ")" + part[m.end():]
+            start, moved = us.start(2), us.group(2)
+            if not re.search(r"\d", metric):  # "under 0.1 oz (a few grams)" -> "a few grams (under 0.1 oz)"
+                start, moved = us.start(), us.group(0)
+            part = part[:start] + metric + part[us.end():m.start()] + "(" + moved + ")" + part[m.end():]
         elif us and not m and len(_US_MEASURE.findall(part)) == 1 and not _METRIC_UNIT.search(part):
             # A US measure with no metric beside it ("2 ft tall at shoulder"): work it out.
             metric = _to_metric(us.group(2))
