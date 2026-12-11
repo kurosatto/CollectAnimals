@@ -40,7 +40,8 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HotspotsScreen(info: ModelInfo, dex: FieldGuide, collection: Map<String, Badge>,
-                   onOpenDex: (String) -> Unit, onBack: (() -> Unit)? = null, metric: Boolean = false) {
+                   onOpenDex: (String) -> Unit, onBack: (() -> Unit)? = null, metric: Boolean = false,
+                   friendSeen: Set<String> = emptySet()) {
     if (onBack != null) BackHandler(onBack = onBack)
     val parks = remember(dex) { dex.parks.sortedByDescending { it.species.size } }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -84,7 +85,8 @@ fun HotspotsScreen(info: ModelInfo, dex: FieldGuide, collection: Map<String, Bad
                             val got = ps.slug in collection
                             AssistChip(
                                 onClick = { onOpenDex(ps.slug) },
-                                label = { Text((if (got) "✓ " else "") + s.commonName) },
+                                // As in the Field Guide: a name stays "???" until you, or a friend, capture it.
+                                label = { Text(if (got) "✓ ${s.commonName}" else if (ps.slug in friendSeen) s.commonName else "???") },
                                 colors = AssistChipDefaults.assistChipColors(labelColor = rarityColor(s.rarity)),
                             )
                         }

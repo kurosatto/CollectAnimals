@@ -53,10 +53,13 @@ import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.roundToInt
 
+// "An unknown bug": the words the website uses for a category.
+private val CATEGORY_WORD = mapOf("invertebrate" to "bug", "marine" to "ocean animal")
+
 /** Full-page Field Guide entry for one species. */
 @Composable
 fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets: List<String> = emptyList(),
-                   metric: Boolean = false, seenByFriend: Boolean = false,
+                   metric: Boolean = false, seenByFriend: Boolean = false, named: Boolean = true,
                    photos: @Composable () -> Unit = {}, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val details = dex.details[s.slug]
@@ -69,11 +72,16 @@ fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets
         val kind = s.category.replaceFirstChar { it.uppercase() }
         Text(if (number > 0) "#%03d · %s".format(number, kind) else kind,
             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline)
-        Text(s.commonName, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        // As on the website and the Field Guide tiles: the name is the reward for capturing it
+        // (or for a friend capturing it).
+        Text(if (named) s.commonName else "???", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(s.scientificName, style = MaterialTheme.typography.bodySmall)
+            Text(if (named) s.scientificName else "An unknown ${CATEGORY_WORD[s.category] ?: s.category}",
+                style = MaterialTheme.typography.bodySmall)
             RarityTag(s.rarity)
         }
+        if (!named) Text("Capture it, or have a friend capture it, to learn its name.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
 
         // Sized to the screen's height when the phone is held sideways, so it isn't taller than the screen.
         Box(Modifier.align(Alignment.CenterHorizontally).fitSideways(4f / 3f).clip(RoundedCornerShape(16.dp))
