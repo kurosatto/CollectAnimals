@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -30,11 +31,8 @@ import kotlinx.coroutines.delay
 fun PixelSprite(slug: String, caught: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val name = if (caught) "sprites/$slug.png" else "sprites/${slug}_silhouette.png"
-    val bitmap = remember(name) {
-        runCatching { context.assets.open(spriteAsset(name, spriteFiles(context)))
-            .use { BitmapFactory.decodeStream(it) } }.getOrNull()
-    } ?: return
-    Image(bitmap.asImageBitmap(), contentDescription = null, modifier = modifier,
+    val bitmap = remember(name) { cachedAsset(context, spriteAsset(name, spriteFiles(context))) } ?: return
+    Image(bitmap, contentDescription = null, modifier = modifier,
         contentScale = ContentScale.Fit, filterQuality = FilterQuality.None)
 }
 
@@ -42,12 +40,19 @@ fun PixelSprite(slug: String, caught: Boolean, modifier: Modifier = Modifier) {
 @Composable
 fun TabIcon(name: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val bitmap = remember(name) {
-        runCatching { context.assets.open("sprites/$name.png").use { BitmapFactory.decodeStream(it) } }.getOrNull()
-    } ?: return
-    Image(bitmap.asImageBitmap(), contentDescription = null, modifier = modifier,
+    val bitmap = remember(name) { cachedAsset(context, "sprites/$name.png") } ?: return
+    Image(bitmap, contentDescription = null, modifier = modifier,
         contentScale = ContentScale.Fit, filterQuality = FilterQuality.None)
 }
+
+// Decoded sprites and icons, kept so scrolling a long Field Guide or feed doesn't decode
+// the same small PNG again each time its card comes back on screen. 40x40 sprites are
+// about 6 KB each, so 600 of them stay under 4 MB.
+private val assetCache = android.util.LruCache<String, ImageBitmap>(600)
+
+private fun cachedAsset(context: Context, path: String): ImageBitmap? = assetCache.get(path)
+    ?: runCatching { context.assets.open(path).use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull()
+        ?.also { assetCache.put(path, it) }
 
 /** A player's profile picture (1-10, drawn by tools/make_avatars.py). */
 @Composable
