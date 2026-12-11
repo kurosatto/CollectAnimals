@@ -209,19 +209,24 @@ object Online {
     suspend fun captureState(captureId: Int, state: String): JSONObject =
         JSONObject(call("POST", "/captures/$captureId/state", JSONObject().put("state", state)))
 
-    /** Badges for the given state, keyed by slug (caught animals are always named). */
-    suspend fun collection(state: String): Map<String, Badge> {
+    /**
+     * Badges for the given state, keyed by slug (caught animals are always named), and the
+     * animals you haven't captured that a friend has (the server names those too).
+     */
+    suspend fun collection(state: String): Pair<Map<String, Badge>, Set<String>> {
         val o = JSONObject(call("GET", "/me/collection?state=${q(state)}"))
         val entries = o.getJSONArray("entries")
-        return buildMap {
+        val seen = mutableSetOf<String>()
+        val badges = buildMap {
             for (i in 0 until entries.length()) {
                 val e = entries.getJSONObject(i)
                 val slug = e.getJSONObject("species").optStringOrNull("slug") ?: continue
-                if (!e.getBoolean("caught")) continue
+                if (!e.getBoolean("caught")) { seen += slug; continue }
                 put(slug, Badge(e.optInt("capture_count", 1), parseTime(e.optStringOrNull("earned_at")),
                     e.optStringOrNull("photo_url")))
             }
         }
+        return badges to seen
     }
 
     /** A friend's Field Guide: their primary state, or [state] when given. */
