@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +38,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -115,9 +118,11 @@ fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets
                     }
                     else {
                         val context = LocalContext.current
-                        val facts = remember(s.slug, details.funFact) {
-                            listOf(details.funFact).filter { it.isNotBlank() } + FunFacts.of(context, s.slug)
-                        }
+                        // facts.json is read off the main thread the first time.
+                        val facts = produceState(listOf(details.funFact).filter { it.isNotBlank() }, s.slug, details.funFact) {
+                            value = listOf(details.funFact).filter { it.isNotBlank() } +
+                                withContext(Dispatchers.IO) { FunFacts.of(context, s.slug) }
+                        }.value
                         facts.forEach { Text("• $it", style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(top = 4.dp)) }
                     }
@@ -142,8 +147,8 @@ fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets
         // Which minigames it can play once you have it, as on the website.
         if (badge != null) {
             val context = LocalContext.current
-            remember(s.slug) { MinigameKinds.of(context, s.slug) }.takeIf { it.isNotEmpty() }
-                ?.let { LabeledLine("Minigames", it.joinToString(", ")) }
+            produceState(emptyList<String>(), s.slug) { value = withContext(Dispatchers.IO) { MinigameKinds.of(context, s.slug) } }
+                .value.takeIf { it.isNotEmpty() }?.let { LabeledLine("Minigames", it.joinToString(", ")) }
         }
         // A grid step of 0.25° is about 25 km; NC's finer 0.125° grid is about 12 km.
         val km = (dex.ranges.step * 100).roundToInt()
@@ -238,14 +243,20 @@ class StateFrame(o: Outline) {
  * The state's drawn map (or its plain outline) with the species' sightings as soft
  * green washes on top, like a field guide's range map.
  */
+private val mapPlates = java.util.concurrent.ConcurrentHashMap<String, ImageBitmap>()
+
 @Composable
 fun RangeMap(dex: FieldGuide, slug: String, color: Color, modifier: Modifier = Modifier) {
     val g = dex.ranges
     val frame = remember(dex) { StateFrame(dex.outline) }
     val context = LocalContext.current
-    val map = remember(dex.mapAsset) {
-        dex.mapAsset?.let { a -> runCatching { context.assets.open(a).use(BitmapFactory::decodeStream)?.asImageBitmap() }.getOrNull() }
-    }
+    // The state's drawn map plate, decoded off the main thread once per state.
+    val map = produceState(dex.mapAsset?.let { mapPlates[it] }, dex.mapAsset) {
+        val a = dex.mapAsset
+        value = if (a == null) null else mapPlates[a] ?: withContext(Dispatchers.IO) {
+            runCatching { context.assets.open(a).use(BitmapFactory::decodeStream)?.asImageBitmap() }.getOrNull()
+        }?.also { mapPlates[a] = it }
+    }.value
     val wash = Color(0xFF2F7D4F)
     val land = MaterialTheme.colorScheme.surfaceVariant
     val sea = MaterialTheme.colorScheme.surface
