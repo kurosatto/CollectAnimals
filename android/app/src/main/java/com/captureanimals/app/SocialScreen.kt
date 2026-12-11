@@ -46,6 +46,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -95,6 +96,8 @@ data class SocialState(
     val feedState: String = "",
     // The phone's spot for the "Near me" feed.
     val feedNear: Pair<Double, Double>? = null,
+    // Only animals you haven't captured yet, as on the website.
+    val feedUncaught: Boolean = false,
     val feed: List<OnlinePhoto> = emptyList(),
     val feedNext: Int? = null,
     val friends: Friends? = null,
@@ -130,16 +133,17 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun loadFeed(scope: String = _state.value.feedScope, stateCode: String = _state.value.feedState,
-                 near: Pair<Double, Double>? = _state.value.feedNear) = run {
-        _state.update { it.copy(feedScope = scope, feedState = stateCode, feedNear = near) }
-        val (photos, next) = Online.feed(scope, stateCode, null, near)
+                 near: Pair<Double, Double>? = _state.value.feedNear, uncaught: Boolean = _state.value.feedUncaught) = run {
+        _state.update { it.copy(feedScope = scope, feedState = stateCode, feedNear = near, feedUncaught = uncaught) }
+        val (photos, next) = Online.feed(scope, stateCode, null, near, uncaught = uncaught)
         _state.update { it.copy(feed = photos, feedNext = next) }
     }
 
     fun moreFeed() {
         val before = _state.value.feedNext ?: return
         run {
-            val (photos, next) = Online.feed(_state.value.feedScope, _state.value.feedState, before, _state.value.feedNear)
+            val (photos, next) = Online.feed(_state.value.feedScope, _state.value.feedState, before, _state.value.feedNear,
+                uncaught = _state.value.feedUncaught)
             _state.update { it.copy(feed = it.feed + photos, feedNext = next) }
         }
     }
@@ -309,7 +313,8 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
         Online.block(username)
         _state.update { it.copy(viewing = null, commentsFor = null, comments = null, message = "Blocked $username") }
         reloadFriends()
-        val (photos, next) = Online.feed(_state.value.feedScope, _state.value.feedState, null, _state.value.feedNear)
+        val (photos, next) = Online.feed(_state.value.feedScope, _state.value.feedState, null, _state.value.feedNear,
+            uncaught = _state.value.feedUncaught)
         _state.update { it.copy(feed = photos, feedNext = next) }
     }
 
@@ -685,12 +690,20 @@ private fun FeedSection(s: SocialState, social: SocialViewModel, game: UiState, 
                 FilterChip(s.feedScope == "friends", { social.loadFeed("friends") }, label = { Text("Friends") })
             }
         }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.clickable { social.loadFeed(uncaught = !s.feedUncaught) }) {
+                Checkbox(s.feedUncaught, { social.loadFeed(uncaught = it) })
+                Text("Only animals I haven't captured", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         if (noSpot) item {
             Text("Couldn't find where you are yet. Allow location, or take a photo outside first.",
                 color = MaterialTheme.colorScheme.outline)
         }
         if (s.feed.isEmpty() && !s.loading) item {
-            Text("No captures here yet.", color = MaterialTheme.colorScheme.outline)
+            Text(if (s.feedUncaught) "Nothing here you haven't captured yet." else "No captures here yet.",
+                color = MaterialTheme.colorScheme.outline)
         }
         items(s.feed, key = { it.id }) { p -> FeedCard(p, social, onOpenDex) }
         if (s.loading) item { Box(Modifier.fillMaxWidth(), Alignment.Center) { CircularProgressIndicator() } }
