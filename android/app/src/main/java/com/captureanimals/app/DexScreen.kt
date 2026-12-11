@@ -56,7 +56,7 @@ import kotlin.math.roundToInt
 /** Full-page Field Guide entry for one species. */
 @Composable
 fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets: List<String> = emptyList(),
-                   metric: Boolean = false, onBack: () -> Unit) {
+                   metric: Boolean = false, photos: @Composable () -> Unit = {}, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val details = dex.details[s.slug]
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -157,6 +157,8 @@ fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets
         Text("Each square is about ${if (metric) "$km km ($mi mi)" else "$mi mi ($km km)"} across; darker means more of the " +
             "${dex.ranges.sightings(s.slug)} recent iNaturalist sightings in ${dex.region}.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        // Signed in: everyone's photos of it, as on the website.
+        photos()
     }
 }
 

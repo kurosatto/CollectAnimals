@@ -944,7 +944,7 @@ internal val ALBUM_SORTS: List<Pair<String, Comparator<OnlinePhoto>>> = listOf(
 
 /** An album photo, small: the picture, its name and stars. */
 @Composable
-private fun AlbumThumb(p: OnlinePhoto, onClick: () -> Unit) {
+internal fun AlbumThumb(p: OnlinePhoto, onClick: () -> Unit) {
     Card(shape = RoundedCornerShape(8.dp), modifier = Modifier.clickable(onClick = onClick)) {
         Column {
             RemoteImage(p.url, p.commonName, Modifier.fillMaxWidth().aspectRatio(1f)
@@ -953,6 +953,53 @@ private fun AlbumThumb(p: OnlinePhoto, onClick: () -> Unit) {
                 Text(p.commonName ?: "", style = MaterialTheme.typography.labelSmall, minLines = 2, maxLines = 2,
                     overflow = TextOverflow.Ellipsis, color = rarityColor(p.rarity))
                 p.stars?.let { Text(stars(it), style = MaterialTheme.typography.labelSmall, color = Gold, maxLines = 1) }
+            }
+        }
+    }
+}
+
+/**
+ * A Field Guide entry's "Photos": everyone's (or friends') photos of one animal, most liked
+ * or newest first, as on the website. Tap one for the full photo, likes and comments.
+ */
+@Composable
+fun SpeciesPhotos(slug: String, social: SocialViewModel) {
+    var scope by rememberSaveable(slug) { mutableStateOf("all") }
+    var sort by rememberSaveable(slug) { mutableStateOf("top") }
+    val got = produceState<Result<Pair<List<OnlinePhoto>, Int>>?>(null, slug, scope, sort) {
+        value = null
+        value = runCatching { Online.speciesPhotos(slug, scope, sort) }
+    }.value
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Photos", style = MaterialTheme.typography.titleMedium)
+        // The server only shows them once you, or a friend, have captured it.
+        val locked = (got?.exceptionOrNull() as? Online.ApiError)?.code == 403
+        if (locked) {
+            Text("Capture it, or have a friend capture it, to see everyone's photos.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
+            return@Column
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(scope == "all", { scope = "all" }, label = { Text("Everyone") })
+            FilterChip(scope == "friends", { scope = "friends" }, label = { Text("Friends") })
+            FilterChip(sort == "top", { sort = "top" }, label = { Text("Most liked") })
+            FilterChip(sort == "new", { sort = "new" }, label = { Text("Newest") })
+        }
+        when {
+            got == null -> CircularProgressIndicator(Modifier.size(24.dp))
+            got.isFailure -> Text(got.exceptionOrNull()?.message ?: "Couldn't load photos",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
+            else -> {
+                val (photos, total) = got.getOrThrow()
+                Text(if (total == 0) "No photos yet." else "$total photo${if (total == 1) "" else "s"}",
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline)
+                // Four to a row; the page scrolls, so a plain grid rather than a lazy one.
+                photos.chunked(4).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { p -> Box(Modifier.weight(1f)) { AlbumThumb(p) { social.openPhoto(p) } } }
+                        repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
             }
         }
     }

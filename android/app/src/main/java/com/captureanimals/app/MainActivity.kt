@@ -194,7 +194,10 @@ fun App(vm: GameViewModel = viewModel(), social: SocialViewModel = viewModel(), 
                 val entrySets = if (entryDex !== dex) emptyList() else
                     state.sets.forState(state.stateCode, info.species.map { it.slug }.toSet()) { dex.details[it]?.safety }
                         .filter { entry.slug in it.slugs }.map { it.title }
-                DexEntryScreen(info.dexNumber(entry.slug), entry, badge, entryDex, entrySets, metric) { dexSlug = null }
+                DexEntryScreen(info.dexNumber(entry.slug), entry, badge, entryDex, entrySets, metric,
+                    photos = { if (state.account != null) SpeciesPhotos(entry.slug, social) }) { dexSlug = null }
+                CommentsDialog(socialState, social)
+                PhotoViewer(socialState, social, entryDex.parks)
             }
         }
         return
