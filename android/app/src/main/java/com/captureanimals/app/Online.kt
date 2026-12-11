@@ -341,9 +341,22 @@ object Online {
             token?.let { c.setRequestProperty("Authorization", "Bearer $it") }
             c.connectTimeout = 15_000; c.readTimeout = 30_000
             val bytes = c.inputStream.use { it.readBytes() }
-            val b = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@runCatching null
+            // Decode at a fraction of full size when that's still at least maxSide, so a grid of
+            // 256 px thumbnails doesn't build a full-size bitmap for every photo first.
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, maxSide) }
+            val b = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: return@runCatching null
             ImageLoader.thumbnail(b, maxSide).also { images.put("$maxSide $path", it) }
         }.getOrNull()
+    }
+
+    /** The biggest power of two that keeps the longer side at least [maxSide]. */
+    internal fun sampleSize(width: Int, height: Int, maxSide: Int): Int {
+        var sample = 1
+        val longer = maxOf(width, height)
+        while (maxSide > 0 && longer / (sample * 2) >= maxSide) sample *= 2
+        return sample
     }
 
     private fun jpeg(b: Bitmap, out: ByteArrayOutputStream) {
