@@ -12,4 +12,11 @@ class SampleSizeTest {
         assertEquals(2, Online.sampleSize(2000, 1500, 800))  // 1000 px
         assertEquals(1, Online.sampleSize(0, 0, 256))        // bounds unknown
     }
+
+    @Test
+    fun asksTheServerForASmallerAlbumPhoto() {
+        assertEquals("/media/a.jpg?w=256", Online.thumbPath("/media/a.jpg", 256))
+        assertEquals("/media/a.jpg", Online.thumbPath("/media/a.jpg", 1600))   // the viewer: full photo
+        assertEquals("/sprites/x.png", Online.thumbPath("/sprites/x.png", 256)) // not an album photo
+    }
 }
