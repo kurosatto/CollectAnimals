@@ -36,3 +36,6 @@ def add_missing_columns() -> None:
                 if col.name not in have and col.nullable:
                     ddl = col.type.compile(dialect=engine.dialect)
                     conn.execute(text(f'ALTER TABLE {table.name} ADD COLUMN {col.name} {ddl}'))
+            # Indexes added to a model later (create_all skips tables that exist).
+            for index in table.indexes:
+                index.create(conn, checkfirst=True)
