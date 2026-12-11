@@ -110,6 +110,8 @@ data class SocialState(
     val commentError: String? = null,
     // The photo open full screen (its comments load into the fields above).
     val viewing: OnlinePhoto? = null,
+    // The grid or feed it was opened from, for the ‹ › buttons.
+    val viewingList: List<OnlinePhoto> = emptyList(),
     // The friend whose Field Guide is open, and the guide once loaded.
     val guideFor: String? = null,
     val guide: FriendGuide? = null,
@@ -154,7 +156,7 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
         fun swap(list: List<OnlinePhoto>) = list.map {
             if (it.id == p.id) it.copy(likedByMe = on, likeCount = it.likeCount + if (on) 1 else -1) else it
         }
-        _state.update { it.copy(feed = swap(it.feed), album = it.album?.let(::swap),
+        _state.update { it.copy(feed = swap(it.feed), album = it.album?.let(::swap), viewingList = swap(it.viewingList),
             viewing = it.viewing?.let { v -> swap(listOf(v)).first() }) }
         viewModelScope.launch {
             runCatching { Online.like(p.id, on) }.onFailure { e -> _state.update { it.copy(message = e.message) } }
@@ -179,8 +181,8 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
     fun closeComments() = _state.update { it.copy(commentsFor = null, comments = null, commentError = null) }
 
     /** Full screen, with its likes and comments. */
-    fun openPhoto(p: OnlinePhoto) {
-        _state.update { it.copy(viewing = p) }
+    fun openPhoto(p: OnlinePhoto, list: List<OnlinePhoto> = _state.value.viewingList) {
+        _state.update { it.copy(viewing = p, viewingList = list) }
         openComments(p)
     }
     /** Fixes when and where one of your photos was taken; an error message, or null when saved. */
@@ -205,7 +207,7 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun closePhoto() {
-        _state.update { it.copy(viewing = null) }
+        _state.update { it.copy(viewing = null, viewingList = emptyList()) }
         closeComments()
     }
 
@@ -622,6 +624,22 @@ fun PhotoViewer(s: SocialState, social: SocialViewModel, parks: List<Park> = emp
                     .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(50))) {
                     Text("✕", color = Color.White, style = MaterialTheme.typography.titleLarge)
                 }
+                // ‹ › step to the photos next to it in the grid or feed it came from, as on the website.
+                val at = s.viewingList.indexOfFirst { it.id == p.id }
+                if (at >= 0) {
+                    s.viewingList.getOrNull(at - 1)?.let { prev ->
+                        TextButton(onClick = { social.openPhoto(prev) }, modifier = Modifier.align(Alignment.CenterStart)
+                            .padding(6.dp).background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(10.dp))) {
+                            Text("‹", color = Color.White, style = MaterialTheme.typography.headlineMedium)
+                        }
+                    }
+                    s.viewingList.getOrNull(at + 1)?.let { next ->
+                        TextButton(onClick = { social.openPhoto(next) }, modifier = Modifier.align(Alignment.CenterEnd)
+                            .padding(6.dp).background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(10.dp))) {
+                            Text("›", color = Color.White, style = MaterialTheme.typography.headlineMedium)
+                        }
+                    }
+                }
             }
         }
         val info: @Composable (Modifier) -> Unit = { m ->
@@ -729,7 +747,7 @@ private fun FeedCard(p: OnlinePhoto, social: SocialViewModel, onOpenDex: (String
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant), Alignment.Center) {
                     RemoteImage(p.url, p.commonName, Modifier.fitSideways(4f / 3f, share = .6f)
-                        .clickable { social.openPhoto(p) })
+                        .clickable { social.openPhoto(p, social.state.value.feed) })
                 }
             } else {
                 // Animals you haven't unlocked stay hidden, as on the website.
@@ -901,7 +919,7 @@ fun FriendGuideDialog(s: SocialState, social: SocialViewModel, game: UiState, on
                                         modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
                                 }
                                 items(if (allPhotos) album else album.take(8), key = { "p-${it.id}" }) { p ->
-                                    AlbumThumb(p) { social.openPhoto(p) }
+                                    AlbumThumb(p) { social.openPhoto(p, album) }
                                 }
                                 if (!allPhotos && album.size > 8) item(key = "more-photos", span = { GridItemSpan(maxLineSpan) }) {
                                     TextButton(onClick = { allPhotos = true }) { Text("Show all ${album.size}") }
@@ -1002,7 +1020,7 @@ fun SpeciesPhotos(slug: String, social: SocialViewModel) {
                 // Four to a row; the page scrolls, so a plain grid rather than a lazy one.
                 photos.chunked(4).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        row.forEach { p -> Box(Modifier.weight(1f)) { AlbumThumb(p) { social.openPhoto(p) } } }
+                        row.forEach { p -> Box(Modifier.weight(1f)) { AlbumThumb(p) { social.openPhoto(p, photos) } } }
                         repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
@@ -1048,7 +1066,7 @@ fun OnlinePhotosScreen(social: SocialViewModel, onOpenDex: (String) -> Unit, onD
                 }
             }
         }
-        items(sorted, key = { it.id }) { p -> AlbumThumb(p) { social.openPhoto(p) } }
+        items(sorted, key = { it.id }) { p -> AlbumThumb(p) { social.openPhoto(p, sorted) } }
     }
     CommentsDialog(s, social)
     PhotoViewer(s, social, parks, onDelete = { confirm = it })
