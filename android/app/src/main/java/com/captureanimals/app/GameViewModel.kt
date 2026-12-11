@@ -80,6 +80,8 @@ data class UiState(
     // "Your states", while it's open.
     val stateTiles: List<StateTile>? = null,
     val collection: Map<String, Badge> = emptyMap(),
+    // Signed in: animals you haven't captured here that a friend has (named, in colour, as on the website).
+    val friendSeen: Set<String> = emptySet(),
     val busy: Boolean = false,
     val result: CaptureResult? = null,
     val error: String? = null,
@@ -153,15 +155,15 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 sendQueuedNames()
             } catch (e: Online.ApiError) {
                 // Signed out by the server (401): back to the badges saved on this phone.
-                if (!Online.signedIn) _state.update { it.copy(account = null, collection = store.load(it.stateCode)) }
+                if (!Online.signedIn) _state.update { it.copy(account = null, collection = store.load(it.stateCode), friendSeen = emptySet()) }
             }
         }
     }
 
     private suspend fun refreshCollection() {
         if (!Online.signedIn || _state.value.account == null) return
-        val c = Online.collection(_state.value.stateCode)
-        _state.update { it.copy(collection = c) }
+        val (c, seen) = Online.collection(_state.value.stateCode)
+        _state.update { it.copy(collection = c, friendSeen = seen) }
     }
 
     fun signIn(ident: String, password: String) = account { Online.login(ident.trim(), password) }
@@ -193,7 +195,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     /** Back to playing offline, with the badges saved on this phone. */
     fun signOut() {
         Online.logout()
-        _state.update { it.copy(account = null, collection = store.load(it.stateCode), result = null) }
+        _state.update { it.copy(account = null, collection = store.load(it.stateCode), friendSeen = emptySet(), result = null) }
     }
 
     /** Delete the account on the server (needs the password), then carry on offline. */
@@ -292,7 +294,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val st = _state.value.states.firstOrNull { it.code == code } ?: return
         // Offline, the phone keeps each state's catches apart; signed in, they come from the server.
         _state.update { it.copy(stateCode = st.code, info = base.withSpecies(st.species), fieldGuide = st.fieldGuide,
-            collection = if (it.account == null) store.load(st.code) else it.collection) }
+            collection = if (it.account == null) store.load(st.code) else it.collection,
+            friendSeen = if (it.account == null) emptySet() else it.friendSeen) }
     }
 
     /** The player's main state: where photos without a place count, and what friends see first. */

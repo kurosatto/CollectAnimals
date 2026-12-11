@@ -56,7 +56,8 @@ import kotlin.math.roundToInt
 /** Full-page Field Guide entry for one species. */
 @Composable
 fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets: List<String> = emptyList(),
-                   metric: Boolean = false, photos: @Composable () -> Unit = {}, onBack: () -> Unit) {
+                   metric: Boolean = false, seenByFriend: Boolean = false,
+                   photos: @Composable () -> Unit = {}, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val details = dex.details[s.slug]
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -91,6 +92,9 @@ fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     PixelSprite(s.slug, caught = false, Modifier.size(128.dp))
                     Text("Not captured yet", color = MaterialTheme.colorScheme.outline)
+                    // As on the website: a friend's capture is why you can see its name.
+                    if (seenByFriend) Text("A friend has captured it", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.outline)
                 }
             }
         }

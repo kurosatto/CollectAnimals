@@ -79,6 +79,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
@@ -195,6 +196,7 @@ fun App(vm: GameViewModel = viewModel(), social: SocialViewModel = viewModel(), 
                     state.sets.forState(state.stateCode, info.species.map { it.slug }.toSet()) { dex.details[it]?.safety }
                         .filter { entry.slug in it.slugs }.map { it.title }
                 DexEntryScreen(info.dexNumber(entry.slug), entry, badge, entryDex, entrySets, metric,
+                    seenByFriend = entryDex === dex && entry.slug in state.friendSeen,
                     photos = { if (state.account != null) SpeciesPhotos(entry.slug, social) }) { dexSlug = null }
                 CommentsDialog(socialState, social)
                 PhotoViewer(socialState, social, entryDex.parks)
@@ -314,7 +316,7 @@ fun App(vm: GameViewModel = viewModel(), social: SocialViewModel = viewModel(), 
                     val sets = remember(state.sets, info, dex, state.stateCode) {
                         state.sets.forState(state.stateCode, info.species.map { it.slug }.toSet()) { dex?.details?.get(it)?.safety }
                     }
-                    CollectionScreen(info, dex, state.collection, sets,
+                    CollectionScreen(info, dex, state.collection, sets, state.friendSeen,
                         onOpenParks = if (dex?.parks.isNullOrEmpty()) null else ({ parksOpen = true })) { dexSlug = it }
                 }
                 key == "games" -> {
@@ -687,7 +689,7 @@ private val KIND_LABEL = mapOf("all" to "All", "bird" to "Birds", "mammal" to "M
 
 @Composable
 fun CollectionScreen(info: ModelInfo, dex: FieldGuide?, collection: Map<String, Badge>, sets: List<SetDef>,
-                     onOpenParks: (() -> Unit)? = null, onOpen: (String) -> Unit) {
+                     friendSeen: Set<String> = emptySet(), onOpenParks: (() -> Unit)? = null, onOpen: (String) -> Unit) {
     val categories = remember(info) { listOf("all") + info.species.map { it.category }.distinct() }
     var category by rememberSaveable { mutableStateOf("all") }
     val month = remember { java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) + 1 }
@@ -733,7 +735,7 @@ fun CollectionScreen(info: ModelInfo, dex: FieldGuide?, collection: Map<String, 
                 // Captured ones keep plain Field Guide order.
                 items(if (i == 0) tier else tier.sortedBy { dex?.inSeason(it.slug, month) == false },
                       key = { it.slug }) { s ->
-                    SpeciesTile(info.dexNumber(s.slug), s, collection[s.slug]) { onOpen(s.slug) }
+                    SpeciesTile(info.dexNumber(s.slug), s, collection[s.slug], s.slug in friendSeen) { onOpen(s.slug) }
                 }
             }
         }
@@ -764,8 +766,10 @@ private fun Modifier.horizontalScrollCompat(): Modifier =
     this.then(Modifier.fillMaxWidth()).then(Modifier.horizontalScroll(rememberScrollState()))
 
 @Composable
-fun SpeciesTile(number: Int, s: Species, badge: Badge?, onClick: () -> Unit) {
+fun SpeciesTile(number: Int, s: Species, badge: Badge?, seen: Boolean = false, onClick: () -> Unit) {
     val caught = badge != null
+    // Not yours yet, but a friend captured it: its colour picture and name in the empty slot.
+    val hinted = !caught && seen
     // Field Journal: a captured animal is a specimen card pinned in at a slight angle;
     // one not captured yet is an empty dashed slot with its silhouette.
     val tilt = if (caught) listOf(-1.2f, 0.6f, 0f, 1f, -0.5f)[number % 5] else 0f
@@ -785,9 +789,9 @@ fun SpeciesTile(number: Int, s: Species, badge: Badge?, onClick: () -> Unit) {
             color = if (caught) Journal.CardMuted else outline, modifier = Modifier.fillMaxWidth())
         Box(Modifier.fillMaxWidth().aspectRatio(1f)
             .background(if (caught) Color(0xFFF1E7CF) else Color.Transparent), contentAlignment = Alignment.Center) {
-            PixelSprite(s.slug, caught, Modifier.fillMaxSize(0.85f))
+            PixelSprite(s.slug, caught || hinted, Modifier.fillMaxSize(0.85f).then(if (hinted) Modifier.alpha(0.7f) else Modifier))
         }
-        Text(if (caught) s.commonName else "???", fontFamily = PixelFont, fontSize = 11.sp, lineHeight = 13.sp,
+        Text(if (caught || hinted) s.commonName else "???", fontFamily = PixelFont, fontSize = 11.sp, lineHeight = 13.sp,
             minLines = 2, maxLines = 2,
             overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 2.dp),
             color = if (caught) Journal.CardInk else outline)
