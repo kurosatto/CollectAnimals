@@ -711,7 +711,10 @@ private fun FeedSection(s: SocialState, social: SocialViewModel, game: UiState, 
         }
         items(s.feed, key = { it.id }) { p -> FeedCard(p, social, onOpenDex) }
         if (s.loading) item { Box(Modifier.fillMaxWidth(), Alignment.Center) { CircularProgressIndicator() } }
-        else if (s.feedNext != null) item {
+        else if (s.feedNext != null) item(key = "more-${s.feedNext}") {
+            // Scrolling down to here loads the next page by itself; the button is for trying again.
+            // Not after an error, or it would retry for ever.
+            LaunchedEffect(s.feedNext) { if (s.message == null) social.moreFeed() }
             OutlinedButton(onClick = social::moreFeed, modifier = Modifier.fillMaxWidth()) { Text("Show more") }
         }
     }

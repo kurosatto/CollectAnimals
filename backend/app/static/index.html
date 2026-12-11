@@ -2928,6 +2928,24 @@ async function loadFeed(more = false) {
   } catch (err) { $("feed").append(el("p", "muted", err.message)); }
 }
 $("feed-more").onclick = () => loadFeed(true);
+// Scrolling to the end of the feed loads the next page by itself; the button stays for
+// browsers without IntersectionObserver and for trying again after an error.
+if ("IntersectionObserver" in window) {
+  let feedMoreBusy = false;
+  const watch = new IntersectionObserver((seen) => {
+    const btn = $("feed-more");
+    if (!seen.some((x) => x.isIntersecting) || feedMoreBusy || btn.classList.contains("hidden")) return;
+    feedMoreBusy = true;
+    const from = feedBefore;
+    loadFeed(true).finally(() => {
+      feedMoreBusy = false;
+      // Still in view (a short page): observing again checks once more. Not after an
+      // error (nothing new came), or it would retry for ever; the button is there for that.
+      if (feedBefore !== from) { watch.unobserve(btn); watch.observe(btn); }
+    });
+  }, { rootMargin: "300px" });
+  watch.observe($("feed-more"));
+}
 $("feed-uncaught").onchange = () => loadFeed();
 
 // --- friends ------------------------------------------------------------------
