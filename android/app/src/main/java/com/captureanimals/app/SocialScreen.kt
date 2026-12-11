@@ -2,6 +2,8 @@ package com.captureanimals.app
 
 import android.app.Application
 import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -91,6 +93,8 @@ import java.util.Date
 data class SocialState(
     val feedScope: String = "state",
     val feedState: String = "",
+    // The phone's spot for the "Near me" feed.
+    val feedNear: Pair<Double, Double>? = null,
     val feed: List<OnlinePhoto> = emptyList(),
     val feedNext: Int? = null,
     val friends: Friends? = null,
@@ -125,16 +129,17 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun loadFeed(scope: String = _state.value.feedScope, stateCode: String = _state.value.feedState) = run {
-        _state.update { it.copy(feedScope = scope, feedState = stateCode) }
-        val (photos, next) = Online.feed(scope, stateCode, null)
+    fun loadFeed(scope: String = _state.value.feedScope, stateCode: String = _state.value.feedState,
+                 near: Pair<Double, Double>? = _state.value.feedNear) = run {
+        _state.update { it.copy(feedScope = scope, feedState = stateCode, feedNear = near) }
+        val (photos, next) = Online.feed(scope, stateCode, null, near)
         _state.update { it.copy(feed = photos, feedNext = next) }
     }
 
     fun moreFeed() {
         val before = _state.value.feedNext ?: return
         run {
-            val (photos, next) = Online.feed(_state.value.feedScope, _state.value.feedState, before)
+            val (photos, next) = Online.feed(_state.value.feedScope, _state.value.feedState, before, _state.value.feedNear)
             _state.update { it.copy(feed = it.feed + photos, feedNext = next) }
         }
     }
@@ -304,7 +309,7 @@ class SocialViewModel(app: Application) : AndroidViewModel(app) {
         Online.block(username)
         _state.update { it.copy(viewing = null, commentsFor = null, comments = null, message = "Blocked $username") }
         reloadFriends()
-        val (photos, next) = Online.feed(_state.value.feedScope, _state.value.feedState, null)
+        val (photos, next) = Online.feed(_state.value.feedScope, _state.value.feedState, null, _state.value.feedNear)
         _state.update { it.copy(feed = photos, feedNext = next) }
     }
 
@@ -657,16 +662,32 @@ fun PhotoViewer(s: SocialState, social: SocialViewModel, parks: List<Park> = emp
 private fun FeedSection(s: SocialState, social: SocialViewModel, game: UiState, onOpenDex: (String) -> Unit) {
     val stateName = game.states.firstOrNull { it.code == game.stateCode }?.name ?: game.stateCode
     LaunchedEffect(game.stateCode) { social.loadFeed(stateCode = game.stateCode) }
+    // "Near me", as on the website: captures within about 50 km of the phone's last known spot.
+    val context = LocalContext.current
+    var noSpot by remember { mutableStateOf(false) }
+    fun nearMe() {
+        val spot = lastLocation(context)
+        noSpot = spot == null
+        if (spot != null) social.loadFeed("near", near = spot)
+    }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { nearMe() }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             // Your state, or Global: everyone in every state, for when you travel. Scrolls
             // sideways if a long state name doesn't leave room on a narrow phone.
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(s.feedScope == "state", { social.loadFeed("state") }, label = { IconText("pin", stateName) })
+                FilterChip(s.feedScope == "near", {
+                    if (hasLocationPermission(context)) nearMe() else askLocation.launch(LOCATION_PERMISSIONS)
+                }, label = { Text("Near me") })
+                FilterChip(s.feedScope == "state", { noSpot = false; social.loadFeed("state") }, label = { IconText("pin", stateName) })
                 FilterChip(s.feedScope == "all", { social.loadFeed("all") }, label = { Text("Global") })
                 FilterChip(s.feedScope == "friends", { social.loadFeed("friends") }, label = { Text("Friends") })
             }
+        }
+        if (noSpot) item {
+            Text("Couldn't find where you are yet. Allow location, or take a photo outside first.",
+                color = MaterialTheme.colorScheme.outline)
         }
         if (s.feed.isEmpty() && !s.loading) item {
             Text("No captures here yet.", color = MaterialTheme.colorScheme.outline)

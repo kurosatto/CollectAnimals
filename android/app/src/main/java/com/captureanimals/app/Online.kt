@@ -258,9 +258,14 @@ object Online {
         OnlinePhoto.list(JSONObject(call("GET", "/users/${q(username)}/album")).getJSONArray("photos"))
             .sortedByDescending { it.takenOn }
 
-    /** scope: "state" (needs [state]), "all" (every state) or "friends". */
-    suspend fun feed(scope: String, state: String, before: Int?): Pair<List<OnlinePhoto>, Int?> {
-        val o = JSONObject(call("GET", "/feed?scope=$scope&limit=20&state=${q(state)}" +
+    /** scope: "state" (needs [state]), "all" (every state), "friends", or "near" (needs [near], the phone's spot). */
+    suspend fun feed(scope: String, state: String, before: Int?, near: Pair<Double, Double>? = null,
+                     radiusKm: Int = 50): Pair<List<OnlinePhoto>, Int?> {
+        // Two decimals (about 1 km) is all the server needs; it compares blurred spots anyway.
+        val at = near?.takeIf { scope == "near" }?.let { (lat, lon) ->
+            "&lat=${"%.2f".format(java.util.Locale.US, lat)}&lon=${"%.2f".format(java.util.Locale.US, lon)}&radius_km=$radiusKm"
+        } ?: ""
+        val o = JSONObject(call("GET", "/feed?scope=$scope&limit=20&state=${q(state)}$at" +
             (before?.let { "&before=$it" } ?: "")))
         return OnlinePhoto.list(o.getJSONArray("photos")) to o.optIntOrNull("next_before")
     }
