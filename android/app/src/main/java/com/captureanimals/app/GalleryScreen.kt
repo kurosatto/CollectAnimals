@@ -1,6 +1,5 @@
 package com.captureanimals.app
 
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -71,9 +71,9 @@ fun GalleryScreen(species: List<Species>, collection: Map<String, Badge>, onOpen
                 modifier = Modifier.combinedClickable(onLongClick = { confirm = s }) { onOpenDex(slug) }) {
                 Column {
                     // Decoded small: a quarter of the screen wide is all it needs.
-                    val photo = remember(badge.photo) {
-                        badge.photo?.let { BitmapFactory.decodeFile(it, BitmapFactory.Options().apply { inSampleSize = 4 }) }
-                    }
+                    val photo = produceState<android.graphics.Bitmap?>(null, badge.photo) {
+                        value = badge.photo?.let { LocalPhotos.load(it, 320) }
+                    }.value
                     Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)) {
                         if (photo != null) {
