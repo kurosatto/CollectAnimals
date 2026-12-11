@@ -197,6 +197,8 @@ fun App(vm: GameViewModel = viewModel(), social: SocialViewModel = viewModel(), 
                         .filter { entry.slug in it.slugs }.map { it.title }
                 DexEntryScreen(info.dexNumber(entry.slug), entry, badge, entryDex, entrySets, metric,
                     seenByFriend = entryDex === dex && entry.slug in state.friendSeen,
+                    // Another state's animal only opens from a photo of it, which names it already.
+                    named = badge != null || entry.slug in state.friendSeen || entryDex !== dex,
                     photos = { if (state.account != null) SpeciesPhotos(entry.slug, social) }) { dexSlug = null }
                 CommentsDialog(socialState, social)
                 PhotoViewer(socialState, social, entryDex.parks)
@@ -310,7 +312,8 @@ fun App(vm: GameViewModel = viewModel(), social: SocialViewModel = viewModel(), 
                 key == "parks" && dex != null -> {
                     BackHandler { parksOpen = false }
                     HotspotsScreen(info, dex, state.collection, onOpenDex = { dexSlug = it },
-                        metric = state.states.firstOrNull { it.code == state.stateCode }?.region.let { it != null && it != "usa" })
+                        metric = state.states.firstOrNull { it.code == state.stateCode }?.region.let { it != null && it != "usa" },
+                        friendSeen = state.friendSeen)
                 }
                 key == "collection" -> {
                     val sets = remember(state.sets, info, dex, state.stateCode) {
