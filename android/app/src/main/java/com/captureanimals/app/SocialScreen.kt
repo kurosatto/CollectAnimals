@@ -609,7 +609,10 @@ fun PhotoViewer(s: SocialState, social: SocialViewModel, parks: List<Park> = emp
                     scale = (scale * z).coerceIn(1f, 5f)
                     offset = if (scale == 1f) Offset.Zero else offset + pan * scale
                 }
-                val bmp by produceState<Bitmap?>(null, p.url) { value = p.url?.let { Online.image(it, 1600) } }
+                // The smaller copy a grid or the feed already loaded shows at once; the full photo replaces it.
+                val bmp by produceState<Bitmap?>(p.url?.let { Online.cached(it) }, p.url) {
+                    value = p.url?.let { Online.image(it, 1600) } ?: value
+                }
                 bmp?.let {
                     Image(it.asImageBitmap(), contentDescription = p.commonName, contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize().transformable(zoom)
