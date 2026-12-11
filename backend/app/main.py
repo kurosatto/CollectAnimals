@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from . import classifier as clf
 from . import dex
-from . import avatars, extras, games, goals, household, limits, naming, notices, places, recovery, scoring, social, weather
+from . import avatars, extras, games, goals, household, kind, limits, naming, notices, places, recovery, scoring, social, weather
 from .safety import is_admin, router as safety_router
 from . import states as st
 from .auth import DUMMY_HASH, create_token, current_user, hash_password, optional_user, verify_password
@@ -392,6 +392,8 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     if body.birth_year is not None and datetime.now().year - body.birth_year < MIN_AGE:
         raise HTTPException(status.HTTP_403_FORBIDDEN, f"Accounts are for players {MIN_AGE} and older. "
                             "You can still play on your own in the Android app without one.")
+    if kind.rude(body.username):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Please pick a kinder username.")
     taken = db.scalar(select(User).where(or_(User.email == body.email.lower(),
                                              func.lower(User.username) == body.username.lower())))
     if taken:
