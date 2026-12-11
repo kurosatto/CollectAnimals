@@ -76,7 +76,8 @@ class Capture(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     species_id: Mapped[int | None] = mapped_column(ForeignKey("species.id"), nullable=True)
-    image_path: Mapped[str] = mapped_column(String(255))
+    # Indexed: /media/{key} looks a photo up by it on every picture shown.
+    image_path: Mapped[str] = mapped_column(String(255), index=True)
     predicted_label: Mapped[str] = mapped_column(String(64))
     confidence: Mapped[float] = mapped_column(Float)
     # Where and when the photo was taken: the photo's EXIF first (read before EXIF
@@ -179,7 +180,7 @@ class AlbumPhoto(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     species_id: Mapped[int] = mapped_column(ForeignKey("species.id"), index=True)
-    capture_id: Mapped[int] = mapped_column(ForeignKey("captures.id"))
+    capture_id: Mapped[int] = mapped_column(ForeignKey("captures.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     # Hidden from everyone but its owner: reported by several players, or removed
     # by a moderator (app/safety.py).
