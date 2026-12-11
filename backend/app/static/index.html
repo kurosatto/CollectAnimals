@@ -2266,6 +2266,11 @@ function openViewer(p, onClose, onDeleted) {
   viewerClosed = onClose || null;
   $("viewer-prev").hidden = !viewerNeighbour(-1);
   $("viewer-next").hidden = !viewerNeighbour(1);
+  // The last photo loaded in the feed: fetch the next page, so › keeps going.
+  if (!viewerNeighbour(1) && viewerFrom?.parentElement?.id === "feed" && !$("feed-more").classList.contains("hidden")) {
+    const from = viewerFrom;
+    loadFeed(true).then(() => { if (viewerFrom === from) $("viewer-next").hidden = !viewerNeighbour(1); });
+  }
   if (!v.open) v.showModal();
 }
 $("viewer-prev").onclick = () => viewerStep(-1);
@@ -2892,11 +2897,8 @@ function feedItem(p) {
   if (p.url) {
     const img = el("img"); img.src = thumbUrl(p.url, 256); img.alt = s.common_name || ""; img.loading = "lazy";
     // The photo opens full screen; the rest of the row opens the Field Guide entry.
-    row._open = () => {
-      viewerFrom = row;
-      openViewer(p, () => entry.querySelector(".reacts")?.replaceWith(reactions(p, entry)));
-    };
-    img.onclick = (e) => { e.stopPropagation(); row._open(); };
+    // On the feed entry (a child of #feed), so the viewer's ‹ › find the entries next to it.
+    img.onclick = (e) => { e.stopPropagation(); entry._open(); };
     row.append(img);
   }
   else row.append(el("div", "mystery", "?"));
@@ -2913,6 +2915,10 @@ function feedItem(p) {
   row.onclick = () => openDex(s.number, dexNumbers[s.number] || s.number, caughtNums.has(s.number));
   const entry = el("div", "feed-entry");
   entry.append(row);
+  if (p.url) entry._open = () => {
+    viewerFrom = entry;
+    openViewer(p, () => entry.querySelector(".reacts")?.replaceWith(reactions(p, entry)));
+  };
   // Anyone can like or comment, friends or not. Mystery animals stay hidden.
   if (p.url) what.append(reactions(p, entry));
   return entry;
@@ -2924,7 +2930,15 @@ const feedRadii = () => ((myState.region || "usa") === "usa"
   ? [10, 15, 30, 60, 120].map((mi) => [Math.round(mi * 1.609344), `${mi} mi`])
   : [10, 25, 50, 100, 200].map((km) => [km, `${km} km`]));
 
-async function loadFeed(more = false) {
+// One "more" page at a time (scrolling, Show more and the photo viewer can all ask).
+var feedMoreLoading = null;  // var: loadFeed can run before this line does
+function loadFeed(more = false) {
+  if (more && feedMoreLoading) return feedMoreLoading;
+  const run = loadFeedPage(more);
+  if (more) feedMoreLoading = run.finally(() => { feedMoreLoading = null; });
+  return run;
+}
+async function loadFeedPage(more) {
   if (!more) { feedBefore = null; $("feed").innerHTML = ""; }
   const seg = $("feed-seg");
   seg.innerHTML = "";
