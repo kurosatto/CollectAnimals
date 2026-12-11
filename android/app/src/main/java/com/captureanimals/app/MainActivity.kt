@@ -185,14 +185,16 @@ fun App(vm: GameViewModel = viewModel(), social: SocialViewModel = viewModel(), 
         Scaffold { padding ->
             Box(Modifier.padding(padding)) {
                 // Another state's animal gets that state's sighting map, tips and parks.
-                val entryDex = if (info.species.any { it.slug == entry.slug }) dex
-                    else state.states.firstOrNull { st -> st.species.any { it.slug == entry.slug } }?.fieldGuide ?: dex
+                val entryState = if (info.species.any { it.slug == entry.slug }) null
+                    else state.states.firstOrNull { st -> st.species.any { it.slug == entry.slug } }
+                val entryDex = entryState?.fieldGuide ?: dex
+                val metric = (entryState ?: state.states.firstOrNull { it.code == state.stateCode })?.region.let { it != null && it != "usa" }
                 val badge = state.collection[entry.slug]
                 // The sets in this state that include it (none for an animal from another state's list).
                 val entrySets = if (entryDex !== dex) emptyList() else
                     state.sets.forState(state.stateCode, info.species.map { it.slug }.toSet()) { dex.details[it]?.safety }
                         .filter { entry.slug in it.slugs }.map { it.title }
-                DexEntryScreen(info.dexNumber(entry.slug), entry, badge, entryDex, entrySets) { dexSlug = null }
+                DexEntryScreen(info.dexNumber(entry.slug), entry, badge, entryDex, entrySets, metric) { dexSlug = null }
             }
         }
         return
