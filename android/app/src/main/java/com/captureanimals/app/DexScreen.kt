@@ -136,6 +136,12 @@ fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets
         // No known parks for this animal (many in Europe): leave the line out, as on the website.
         dex.hotspotsFor(s.slug).takeIf { it.isNotEmpty() }?.let { LabeledLine("Hotspots", it.joinToString(", ")) }
         if (sets.isNotEmpty()) LabeledLine("Sets", sets.joinToString(", "))
+        // Which minigames it can play once you have it, as on the website.
+        if (badge != null) {
+            val context = LocalContext.current
+            remember(s.slug) { MinigameKinds.of(context, s.slug) }.takeIf { it.isNotEmpty() }
+                ?.let { LabeledLine("Minigames", it.joinToString(", ")) }
+        }
         // A grid step of 0.25° is about 25 km; NC's finer 0.125° grid is about 12 km.
         val km = (dex.ranges.step * 100).roundToInt()
         Text("Each square is about $km km (${(km * 0.62).roundToInt()} mi) across; darker means more of the " +
