@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,7 +76,9 @@ fun DexEntryScreen(number: Int, s: Species, badge: Badge?, dex: FieldGuide, sets
             .background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
             // Signed in, the photo is on the game server; offline it's a file on the phone.
             val remote = badge?.photo?.takeIf { it.startsWith("/") && !java.io.File(it).exists() }
-            val photo = remember(badge?.photo) { badge?.photo?.takeIf { remote == null }?.let { BitmapFactory.decodeFile(it) } }
+            val photo = produceState<android.graphics.Bitmap?>(null, badge?.photo) {
+                value = badge?.photo?.takeIf { remote == null }?.let { LocalPhotos.load(it, 1280) }
+            }.value
             if (remote != null) {
                 RemoteImage(remote, "Your ${s.commonName}", Modifier.fillMaxSize())
             } else if (photo != null) {
