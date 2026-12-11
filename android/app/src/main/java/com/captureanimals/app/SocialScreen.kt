@@ -60,6 +60,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -934,6 +935,13 @@ private fun GuideTile(n: Int, e: GuideEntry) {
 
 // --- Photos tab when signed in: your album on the server -------------------------------------
 
+/** The website's album orders. */
+internal val ALBUM_SORTS: List<Pair<String, Comparator<OnlinePhoto>>> = listOf(
+    "Newest" to compareByDescending { it.takenOn },
+    "Best photos" to compareByDescending<OnlinePhoto> { it.stars ?: 0 }.thenByDescending { it.score ?: -1 },
+    "Most liked" to compareByDescending<OnlinePhoto> { it.likeCount }.thenByDescending { it.takenOn },
+)
+
 /** An album photo, small: the picture, its name and stars. */
 @Composable
 private fun AlbumThumb(p: OnlinePhoto, onClick: () -> Unit) {
@@ -968,16 +976,26 @@ fun OnlinePhotosScreen(social: SocialViewModel, onOpenDex: (String) -> Unit, onD
         }
         return
     }
+    // Newest, best photos or most liked first, as on the website.
+    var sort by rememberSaveable { mutableIntStateOf(0) }
+    val sorted = remember(album, sort) { album.sortedWith(ALBUM_SORTS[sort].second) }
     // Four to a row: the photo, its name and stars. Tap one for the full photo, its
     // likes and comments, and deleting it.
     LazyVerticalGrid(columns = GridCells.Adaptive(80.dp), modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(10.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Text("${album.size} photo${if (album.size == 1) "" else "s"}",
-                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("${album.size} photo${if (album.size == 1) "" else "s"}",
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ALBUM_SORTS.forEachIndexed { i, (label, _) ->
+                        FilterChip(sort == i, { sort = i }, label = { Text(label) })
+                    }
+                }
+            }
         }
-        items(album, key = { it.id }) { p -> AlbumThumb(p) { social.openPhoto(p) } }
+        items(sorted, key = { it.id }) { p -> AlbumThumb(p) { social.openPhoto(p) } }
     }
     CommentsDialog(s, social)
     PhotoViewer(s, social, parks, onDelete = { confirm = it })
