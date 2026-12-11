@@ -994,6 +994,8 @@ fun SpeciesPhotos(slug: String, social: SocialViewModel) {
         value = null
         value = runCatching { Online.speciesPhotos(slug, scope, sort) }
     }.value
+    // An animal the game server doesn't list (yet) has no photos to show: leave the section out.
+    if ((got?.exceptionOrNull() as? Online.ApiError)?.code == 404) return
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Photos", style = MaterialTheme.typography.titleMedium)
         // The server only shows them once you, or a friend, have captured it.
