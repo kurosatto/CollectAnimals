@@ -271,6 +271,12 @@ object Online {
         return OnlinePhoto.list(o.getJSONArray("photos")) to o.optIntOrNull("next_before")
     }
 
+    /** Everyone's ("all") or friends' photos of one animal, "top" (most liked) or "new" first, and how many there are. */
+    suspend fun speciesPhotos(slug: String, scope: String, sort: String): Pair<List<OnlinePhoto>, Int> {
+        val o = JSONObject(call("GET", "/species/${q(slug)}/photos?scope=$scope&sort=$sort&limit=40"))
+        return OnlinePhoto.list(o.getJSONArray("photos")) to o.optInt("total")
+    }
+
     suspend fun like(photoId: Int, on: Boolean) { call(if (on) "POST" else "DELETE", "/photos/$photoId/like") }
 
     /** Anyone who can see a photo can read and write its comments, friends or not. */
