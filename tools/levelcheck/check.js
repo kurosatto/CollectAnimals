@@ -5,7 +5,8 @@
 // search can miss), but try a wider beam or another seed first.
 //   node tools/levelcheck/check.js <game> [beam width, default 300]
 // Branch Leap needs its own search: node tools/levelcheck/leap.js, and Claw Catch
-// (swipes) its own greedy player: node tools/levelcheck/claw.js. The search has some randomness, so a miss is worth a second run.
+// (swipes) its own greedy player: node tools/levelcheck/claw.js. The search breaks ties with a seeded
+// random order and tries 4 seeds before reporting a miss.
 // TMPL=file.js swaps in another minigames.js, with SEEDS='{"SKY": 29}'
 // filling in SKYSEED-style placeholders, to try seeds for a new level.
 const vm = require("vm"), fs = require("fs");
@@ -64,7 +65,17 @@ function keyOf(r) {
   return s;
 }
 // Returns {ok, pct, treats, total}
+// The beam's tie-break is random but seeded, so a run repeats; a miss tries a few more
+// seeds before it says "ok": false.
 function check(key, n, opts = {}) {
+  for (let seed = 1; ; seed++) {
+    const res = checkOnce(key, n, opts, seed);
+    if (res.ok || seed >= (opts.tries || 4)) return res;
+  }
+}
+function checkOnce(key, n, opts, seed) {
+  let x = seed * 2654435761 >>> 0;
+  const rand = () => ((x = (x ^ (x << 13)) >>> 0, x = (x ^ (x >>> 17)) >>> 0, x = (x ^ (x << 5)) >>> 0) / 4294967296);
   const W = opts.width || 48, D = opts.every || 6, stats = opts.stats || { speed: 3, jump: 1, agility: 1, size: 5 };
   ctx.__ST = stats;
   G(`mg.game = MG_GAMES.find((g) => g.key === ${JSON.stringify(key)}); mg.species = { slug: "zz", common_name: "Zz" }; mg.taps = []; mg.down = false; mgReset("play");`);
@@ -87,7 +98,7 @@ function check(key, n, opts = {}) {
       if (r.dist / len > best) best = r.dist / len;
     }
     beam = [...next.values()];
-    for (const b of beam) b.rk = Math.random();
+    for (const b of beam) b.rk = rand();
     beam.sort((a, b) => Math.round(b.r.dist) - Math.round(a.r.dist) || b.rk - a.rk);
     if (beam.length > W) beam = beam.slice(0, W);
   }
