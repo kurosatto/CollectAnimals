@@ -201,6 +201,10 @@
   #viewer .wrap { display:grid; grid-template-columns:minmax(0,1fr) 340px; height:100%; }
   #viewer .pic { position:relative; min-height:0; display:grid; place-items:center; }
   #viewer .pic img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+  #viewer .step { position:absolute; top:50%; transform:translateY(-50%); width:40px; height:56px; border:none; border-radius:10px;
+    background:rgba(0,0,0,.45); color:#fff; font-size:2rem; line-height:1; padding:0; cursor:pointer; }
+  #viewer .step.prev { left:6px; } #viewer .step.next { right:6px; }
+  #viewer .step[hidden] { display:none; }
   #viewer .shut { position:absolute; top:max(8px, env(safe-area-inset-top)); right:8px; background:rgba(0,0,0,.55);
                color:#fff; border:none; font-size:1.6rem; line-height:1; width:40px; height:40px; border-radius:50%; padding:0; }
   #viewer .side { background:var(--card); color:var(--ink); padding:14px 16px calc(14px + env(safe-area-inset-bottom));
@@ -891,7 +895,7 @@
 <div class="dex-photos" id="dex-photos"></div>
 </dialog>
 <dialog id="viewer"><div class="wrap">
-  <div class="pic"><img id="viewer-img" alt=""><button class="shut" id="viewer-close" aria-label="Close">×</button></div>
+  <div class="pic"><img id="viewer-img" alt=""><button class="shut" id="viewer-close" aria-label="Close">×</button><button class="step prev" id="viewer-prev" aria-label="Previous photo" hidden>‹</button><button class="step next" id="viewer-next" aria-label="Next photo" hidden>›</button></div>
   <div class="side" id="viewer-side"></div>
 </div></dialog>
 <dialog id="state-pick"><div class="dex">
@@ -2153,7 +2157,8 @@ function photoCard(p, { showSpecies = false, onChange, compact = false } = {}) {
     const meta = el("div", "meta");
     meta.append(el("div", "who" + (isLongName(p.species.common_name) ? " long" : ""), p.species.common_name || "???"));
     if (p.stars != null) meta.append(el("span", "pts", stars(p.stars)));
-    card.onclick = () => openViewer(p, null, () => card.remove());
+    card._open = () => { viewerFrom = card; openViewer(p, null, () => card.remove()); };
+    card.onclick = card._open;
     card.append(img, meta);
     return card;
   }
@@ -2183,7 +2188,11 @@ function photoCard(p, { showSpecies = false, onChange, compact = false } = {}) {
     meta.append(del);
   }
   // Tap the photo to see it full screen; the like count here catches up when it closes.
-  img.onclick = () => openViewer(p, () => meta.querySelector(".reacts")?.replaceWith(reactions(p, meta, onChange)));
+  card._open = () => {
+    viewerFrom = card;
+    openViewer(p, () => meta.querySelector(".reacts")?.replaceWith(reactions(p, meta, onChange)));
+  };
+  img.onclick = card._open;
   card.append(img, meta);
   return card;
 }
@@ -2192,6 +2201,21 @@ function photoCard(p, { showSpecies = false, onChange, compact = false } = {}) {
 // comments. Only photos the server already sends a url for get here, so private
 // players and unrevealed animals stay hidden exactly as in the feed and galleries.
 let viewerClosed = null;
+// The grid or feed row the photo was opened from: ‹ › (or a swipe, or the arrow keys)
+// step to the photos next to it.
+let viewerFrom = null;
+const viewerNeighbour = (dir) => {
+  const from = viewerFrom;
+  if (!from?.parentElement) return null;
+  const all = [...from.parentElement.children].filter((c) => c._open);
+  return all[all.indexOf(from) + dir] || null;
+};
+function viewerStep(dir) {
+  const next = viewerNeighbour(dir);
+  if (!next) return;
+  const done = viewerClosed; viewerClosed = null; done?.();
+  next._open();
+}
 function openViewer(p, onClose, onDeleted) {
   const v = $("viewer"), side = $("viewer-side"), img = $("viewer-img");
   // The grid's smaller copy (already loaded) shows at once; the full photo takes over when it arrives.
@@ -2240,12 +2264,36 @@ function openViewer(p, onClose, onDeleted) {
   // Comments start open: they're half of why you'd open the photo.
   row.lastChild.click();
   viewerClosed = onClose || null;
+  $("viewer-prev").hidden = !viewerNeighbour(-1);
+  $("viewer-next").hidden = !viewerNeighbour(1);
   if (!v.open) v.showModal();
+}
+$("viewer-prev").onclick = () => viewerStep(-1);
+$("viewer-next").onclick = () => viewerStep(1);
+$("viewer").addEventListener("keydown", (e) => {
+  if (e.target.closest("input, textarea")) return;
+  if (e.key === "ArrowLeft") viewerStep(-1);
+  else if (e.key === "ArrowRight") viewerStep(1);
+});
+{
+  // A sideways swipe on the photo steps too (not while pinch-zooming).
+  let x0 = null, y0 = null;
+  const pic = $("viewer").querySelector(".pic");
+  pic.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null;
+  }, { passive: true });
+  pic.addEventListener("touchend", (e) => {
+    if (x0 == null) return;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) viewerStep(dx < 0 ? 1 : -1);
+  });
 }
 $("viewer-close").onclick = () => $("viewer").close();
 $("viewer").addEventListener("close", () => {
   $("viewer-img").removeAttribute("src");
   delete $("viewer-img").dataset.photo;
+  viewerFrom = null;
   const done = viewerClosed; viewerClosed = null; done?.();
 });
 // Tapping the dark area around the photo closes it, and so does opening someone's profile.
@@ -2844,10 +2892,11 @@ function feedItem(p) {
   if (p.url) {
     const img = el("img"); img.src = thumbUrl(p.url, 256); img.alt = s.common_name || ""; img.loading = "lazy";
     // The photo opens full screen; the rest of the row opens the Field Guide entry.
-    img.onclick = (e) => {
-      e.stopPropagation();
+    row._open = () => {
+      viewerFrom = row;
       openViewer(p, () => entry.querySelector(".reacts")?.replaceWith(reactions(p, entry)));
     };
+    img.onclick = (e) => { e.stopPropagation(); row._open(); };
     row.append(img);
   }
   else row.append(el("div", "mystery", "?"));
