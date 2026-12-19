@@ -320,10 +320,13 @@ Web previews: `?weather=rain,windy`, `?season=winter` and
   R2 (via `storage.py`), optionally Firebase Auth only. Not a full Firebase
   rewrite.
 
-## 8. State of play (2026-12-11)
+## 8. State of play (2026-12-19)
 
-- Current release: 0.99.x patches (1.0.0 is kept free for kuro's launch; versionCode is
-  major*10000+minor*100+patch, so never go to 0.100.0). Since 0.92: minigame polish and how-to-play
+- **1.0.0 is the launch release** (2026-12-19, versionCode 10000): the build for the Google Play
+  closed test and then production (US only). Launch steps left for kuro are in docs/play-store.md.
+  After launch, fixes go out as 1.0.x and features as 1.x.0 (versionCode is major*10000+minor*100+patch,
+  so a part never goes past 99).
+- Before 1.0.0: 0.99.x patches. Since 0.92: minigame polish and how-to-play
   demos, 42 European countries + Singapore (0.94-0.98, model v8 on the server), skyline landmarks (0.99.0),
   overnight polish (0.99.1-0.99.12), native app shell (0.99.14), region place picker (0.99.15).
   From 2026-12-02 a thread "Keep improving the game in rounds" ships one small fix per 0.99.x patch
