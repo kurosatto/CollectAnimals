@@ -408,7 +408,7 @@ fun AccountDialog(state: UiState, vm: GameViewModel, onDismiss: () -> Unit) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (acct == null) {
                 val here = state.states.find { it.code == state.stateCode } ?: state.states.firstOrNull()
-                val place = here?.name ?: "your state"
+                val place = here?.name ?: "your area"
                 // Sideways the pop-up is short: a smaller scene, still whole.
                 HabitatShowcase(rememberHabitatView(), here?.code ?: "", place, sidewaysHabitat(.7f).align(Alignment.CenterHorizontally))
                 Text("How many of $place's ${here?.species?.size ?: 100} animals can you capture?", style = MaterialTheme.typography.titleMedium,

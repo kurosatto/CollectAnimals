@@ -50,8 +50,8 @@ https://captureanimals.duckdns.org, nightly backups, signed bundle built by the 
 
 Steps left, all in the Play Console (only kuro can do them):
 
-1. Upload `D:\AnimalCollect\releases\CaptureAnimals-1.0.0.aab` (versionCode 10000) to the closed test track.
-   It replaces every older bundle; skip the 0.x ones.
+1. Upload the newest `D:\AnimalCollect\releases\CaptureAnimals-1.0.x.aab` (1.0.0 is versionCode 10000, 1.0.1 is 10001)
+   to the closed test track. It replaces every older bundle; skip the 0.x ones.
 2. Paste the release notes below.
 3. Keep the closed test running with at least 12 testers for 14 days in a row.
 4. Then apply for production access, and release to the United States only.
