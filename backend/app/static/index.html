@@ -163,6 +163,7 @@
   .tile .friends { font-size:.75rem; color:var(--muted); }
   .tile.locked.hinted { opacity:.75; }
   .photos { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:10px; }
+  .photos > p, .photos > .muted, .grid > p, .grid > .muted { grid-column:1 / -1; }
   .photo { border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:.8rem; background:var(--card); }
   .photo img:not(.ic):not(.pi) { width:100%; aspect-ratio:1; object-fit:cover; display:block; }
   .photo .meta { padding:6px 8px; display:grid; gap:2px; }
@@ -738,7 +739,7 @@
     <div class="auth-scene" id="auth-scene"><button type="button" class="auth-place" id="auth-place"
       title="Pick your state or country"><img class="pi" src="/sprites/ui_ic_pin.png" alt=""></button></div>
     <div class="auth-side">
-    <h2 class="pitch-title">How many of <span id="pitch-state">your state's</span> <span id="pitch-count">100</span> animals can you capture?</h2>
+    <h2 class="pitch-title">How many of <span id="pitch-state">your area's</span> <span id="pitch-count">100</span> animals can you capture?</h2>
     <p class="pitch">Spot a wild animal, snap a great photo, and it's captured in your Field Guide.
       Then it moves into your own little pixel habitat, like the one here.</p>
     <h2 id="auth-title">Log in</h2>
@@ -984,7 +985,7 @@ function authScene(code) {
   if (code) authState = code;
   const st = states.find((x) => x.code === authState);
   icoText($("auth-place"), "pin", st ? st.name : "Where are you?");
-  $("pitch-state").textContent = st ? `${st.name}'s` : "your state's";
+  $("pitch-state").textContent = st ? `${st.name}'s` : "your area's";
   $("pitch-count").textContent = (st && st.species_count) || 100;
   $("state-name").textContent = st ? st.name : "";
   if (!token) habShowcase(st ? st.code : "CA", $("auth-scene"));
@@ -1243,7 +1244,7 @@ function showCapture(r, file, box) {
     b.onclick = async () => {
       const code = await pickState({ title: "Where was this photo taken?", current: r.state,
         note: "The photo has no location we can use, so it was checked against " +
-              `${(states.find((x) => x.code === r.state) || {}).name || "your state"}'s animals.` });
+              `${(states.find((x) => x.code === r.state) || {}).name || "your area"}'s animals.` });
       if (!code || code === r.state) return;
       box.textContent = "Identifying…";
       try {
