@@ -865,6 +865,12 @@ def _folded_wing(s: Sprite, cy, wing, lift=0.0):
     return whole
 
 
+# Songbirds that hop on the ground (both feet together) instead of walking.
+HOPPERS = re.compile(r"robin|sparrow|junco|towhee|finch|bunting|thrush|bluebird|_jay|^jay|magpie|wren|cardinal|grosbeak"
+                     r"|chickadee|titmouse|tit$|_tit_|siskin|canary|white_eye|bulbul|blackbird|redstart|chaffinch|dunnock")
+HOP_AIR = (0.3, 0.75)  # the share of the walk loop a hopping bird is in the air
+
+
 def bird(s: Sprite, body, belly, *, head=None, wing=None, tail_col=None, beak="cone",
          beak_col="#4a3d3a", legs="#c99060", tail="mid", crest=None, eye_col=EYE,
          face=None, wing_mark=None, belly_mark=None, big=False):
@@ -898,6 +904,9 @@ def bird(s: Sprite, body, belly, *, head=None, wing=None, tail_col=None, beak="c
             _flight_wing(s, cy, w, mix(wing, "#1a1420", 0.3), dx=2.5)
     # Perched, the tail flicks up now and then (and dips back) like a real bird's.
     tb = -1.4 * (0.5 - 0.5 * math.cos(2 * math.pi * s.t)) ** 2 if s.act == "idle" else 0
+    if s.act == "walk" and HOPPERS.search(getattr(s, "slug", "") or ""):
+        u = s.t  # landing from a hop: the tail flicks up and settles
+        tb = -2.4 * max(0.0, math.sin(math.pi * (u - HOP_AIR[1]) / (1 - HOP_AIR[1]))) if u >= HOP_AIR[1] else 0.0
     if tail == "mid":
         s.poly([(20, cy), (29, cy - 6 + tb), (31, cy - 3 + tb), (23, cy + 4)], tail_col)
     elif tail == "long":
@@ -906,8 +915,31 @@ def bird(s: Sprite, body, belly, *, head=None, wing=None, tail_col=None, beak="c
         s.poly([(20, cy), (27, cy - 3 + tb), (28, cy + 1 + tb), (22, cy + 4)], tail_col)
     elif tail == "fan":
         s.poly([(20, cy), (29, cy - 9 + tb), (31, cy - 1 + tb), (23, cy + 4)], tail_col)
-    if not flying and not sitting:
+    hop = s.act == "walk" and HOPPERS.search(getattr(s, "slug", "") or "")
+    if hop:
+        # A songbird on the ground hops, both feet together: it crouches, springs (legs
+        # straight), tucks its feet back in the air, reaches them forward and lands in a
+        # crouch, the tail flicking up as it lands. The apps add the arc of the hop
+        # itself (HOP_AIR: the share of the loop it is off the ground).
+        u = s.t
+        air = HOP_AIR[0] < u < HOP_AIR[1]
+        k = (u - HOP_AIR[0]) / (HOP_AIR[1] - HOP_AIR[0])
+        crouch = max(0.0, math.cos(math.pi * u / HOP_AIR[0] / 2)) if u <= HOP_AIR[0] else \
+            max(0.0, math.sin(math.pi * (u - HOP_AIR[1]) / (1 - HOP_AIR[1]))) * 0.8 if u >= HOP_AIR[1] else 0.0
+    if not flying and not sitting and not hop:
         _bird_legs(s, (13, 17), 25, 29, legs, w * (1.5 if s.act == "run" else 1) if s.act in ("walk", "run") else 0)
+    elif hop:
+        for x in (13, 16):
+            if air:
+                tuck = math.sin(math.pi * k)  # feet swing back, then forward to land
+                fx, fy = x + 2.5 * tuck - 1.5 * (1 - tuck) * (k > 0.5), 28 - 1.5 * tuck
+                s.line(x, 25, round(fx), round(fy), legs)
+                s.px([(round(fx) + t, round(fy)) for t in (-1, 1)], legs)
+            else:
+                kx = round(x + 1.2 * crouch)
+                s.line(x, 25, kx, 27, legs)
+                s.line(kx, 27, x - 1, 29, legs)
+                s.px([(x - 1 + t, 29) for t in (-2, -1, 1)], legs)
     rb = 8.5 if big else 8
     # resting, it fluffs its feathers up a little and settles onto its belly
     puff = 0.7 if sitting else 0
