@@ -936,6 +936,7 @@
 </div></dialog>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/basemap.js"></script>
 <script src="/habitat.js"></script>
 <script src="/decor.js"></script>
 <script src="/minigames.js"></script>
@@ -1368,9 +1369,8 @@ function whereWhen(ww, onSaved) {
     setPin(pin, ww.place);
     if (window.L) {
       map = L.map(mapBox, { scrollWheelZoom: false });
-      L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17, maxNativeZoom: 16,
-        attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>' }).addTo(map);
       const b = st.bounds;
+      addBasemap(map, b);
       map.fitBounds([[b.south, b.west], [b.north, b.east]]);
       map.on("click", (e) => { parkSel.value = ""; setPin([e.latlng.lat, e.latlng.lng]); });
       setPin(pin, ww.place);
@@ -3232,8 +3232,7 @@ function drawHotMap() {
     box.classList.remove("dex-map");  // its svg sizing would break Leaflet's layers
     box.classList.add("zoom-map");
     hotMap = L.map(box, { scrollWheelZoom: false, zoomSnap: 0.1, maxBoundsViscosity: 1 });
-    L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17, maxNativeZoom: 16,
-      attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>' }).addTo(hotMap);
+    addBasemap(hotMap, myState.bounds);
     if (OUTLINE.length) {
       const holes = OUTLINE.map((ring) => ring.map(([lon, lat]) => [lat, lon]));
       const css = getComputedStyle(document.documentElement);

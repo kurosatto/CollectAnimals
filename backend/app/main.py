@@ -271,6 +271,12 @@ def minigames_js():
     return FileResponse(STATIC_DIR / "minigames.js", media_type="text/javascript")
 
 
+@app.get("/basemap.js", include_in_schema=False)
+def basemap_js():
+    """The background under Leaflet maps: USGS in the US, OpenFreeMap elsewhere."""
+    return FileResponse(STATIC_DIR / "basemap.js", media_type="text/javascript")
+
+
 @app.get("/decor.js", include_in_schema=False)
 def decor_js():
     """Shop decorations in your habitat and the animals that visit them (with habitat.js)."""
