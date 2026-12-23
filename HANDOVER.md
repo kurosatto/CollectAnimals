@@ -327,6 +327,10 @@ Web previews: `?weather=rain,windy`, `?season=winter` and
   After launch, fixes go out as 1.0.x and features as 1.x.0 (versionCode is major*10000+minor*100+patch,
   so a part never goes past 99). 1.0.1 (2026-12-22): empty "No photos yet" notes span the whole photo grid
   instead of one word per line, and "your area" instead of "your state" where no place is picked yet.
+  1.0.2: maps outside the US (Europe, Singapore) draw OpenFreeMap (OpenStreetMap data, no key, commercial use
+  OK) with MapLibre GL instead of USGS tiles, which only cover the US. `static/basemap.js` `addBasemap()` picks
+  the source (USGS west of 60° W) for the web Parks map, the capture place editor and Android parks.html;
+  MapLibre (vendor/maplibre, ~1 MB) loads only when a non-US map is shown.
 - Before 1.0.0: 0.99.x patches. Since 0.92: minigame polish and how-to-play
   demos, 42 European countries + Singapore (0.94-0.98, model v8 on the server), skyline landmarks (0.99.0),
   overnight polish (0.99.1-0.99.12), native app shell (0.99.14), region place picker (0.99.15).
