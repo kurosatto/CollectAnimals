@@ -28,6 +28,7 @@ from pixel import _XS, _YS, Sprite, mix
 GROUND = 30.5
 # How big the walk is next to the build's base stride / lift, and how far the body dips.
 WALK_STRIDE, WALK_LIFT, WALK_BOB = 1.6, 1.5, 0.75
+WALK_DUTY = 0.6  # the share of the walk loop each foot is on the ground
 
 # The skeleton of each build. chest, barrel and haunch are ellipses (cx, cy, rx, ry);
 # fore and hind are where each leg's upper bone starts (the elbow and the stifle),
@@ -112,6 +113,11 @@ def quad(s: Sprite, fur, light=WHITE, *, build="dog", ears="point", ear_in=PINK,
     and "view" ("side", "front" or "back") for the pose being drawn."""
     g = G[build]
     s.can("walk", "eat", "sit", "look", "back", "run", "groom")
+    # How far the animal moves over one loop of its walk and run rows (drawing units), so
+    # the apps can play the steps at the pace it really covers ground: a planted foot
+    # slides back one stride over the gait's duty share of the loop.
+    run_k, run_duty = (1.4, 0.38) if build == "low" else (1.4, 0.42) if build == "bear" else (1.6, 0.34)
+    s.gait = (round(g["stride"] * WALK_STRIDE / WALK_DUTY, 1), round(g["stride"] * run_k / run_duty, 1))
     # No warp at all: breathing is drawn (the chest swells), never a stretch of the image.
     s.base, s.fwd, s.xs, s.ys = None, None, _XS, _YS
     act, t = s.act, s.t
@@ -210,7 +216,7 @@ def _pose(s, g, build, act, t, hoofed):
         # forward and lift, the body dips as each hind foot takes the weight and rises
         # as it passes under, the head nods a beat behind the body, and the tail and ears
         # follow through a beat later still.
-        duty = 0.6
+        duty = WALK_DUTY
         ph = dict(nh=t, nf=t + 0.25, fh=t + 0.5, ff=t + 0.75)
         wst, wl = stride * WALK_STRIDE, lift * WALK_LIFT
         feet = {k: _gait(p, fore_x if k[1] == "f" else hind_x, wst, wl, duty) for k, p in ph.items()}

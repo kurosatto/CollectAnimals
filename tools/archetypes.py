@@ -127,6 +127,7 @@ def critter(s: Sprite, fur, light=WHITE, *, build="ground", ears="small", ear_in
         return _floating(s, fur, light, head or fur, muzzle or light, nose, feet or mix(fur, "#1a1420", 0.12),
                          tail_col or fur, eye_col)
     s.can("walk", "sit", "look", "back", "eat", "run", "groom")
+    s.gait = (12.0, 18.0)  # ground covered per loop of the bounding walk and the run
     if build in ("otter", "beaver"):
         s.can("swim")
     b = CRITTERS[build]
@@ -170,10 +171,15 @@ def critter(s: Sprite, fur, light=WHITE, *, build="ground", ears="small", ear_in
         hy = min(ground - hry - 0.3, hy + drop + 1.5)
         hx += 1
     # Bounding gait: gather, push off, stretch out in the air, land.
-    reach, push, lift = s.cyc((0, 0, 0), (0.6, 1.8, 1), (2.4, 2.6, 2), (1.6, 0.4, 1)) if act == "walk" else (0, 0, 0)
+    # (reach: front feet forward, push: hind feet back, lift: off the ground, pitch: the
+    # body tips nose up as the hind feet drive and nose down as the front feet land)
+    reach, push, lift, pitch = s.cyc((-0.4, -0.4, 0, 0), (1.0, 2.8, 1, -6), (3.2, 3.4, 2.4, 0), (2.2, 0.4, 1.2, 7)) \
+        if act == "walk" else (0, 0, 0, 0)
     if running:
         # a real bound: gathered, hind feet drive, fully stretched in the air, front feet land
-        reach, push, lift = s.cyc((-0.6, -0.4, 0), (1.0, 3.2, 1.5), (3.6, 3.8, 4), (2.6, 0.6, 2), (0.2, -0.6, 0.5))
+        reach, push, lift, pitch = s.cyc((-1.0, -0.8, 0, 2), (1.4, 4.4, 1.8, -10), (4.8, 5.0, 4.4, -2), (3.4, 0.8, 2.6, 10),
+                                         (0.2, -1.0, 0.6, 6))
+    brot += pitch
     if swimming:
         reach, push = 1.2 * s.wave(), -1.2 * s.wave()
     g = dict(b, view=view, build=build, act=act, hx=hx, hy=hy, hrx=hrx, hry=hry, bx=bx, by=by, brx=brx, bry=bry,
@@ -226,8 +232,16 @@ def critter(s: Sprite, fur, light=WHITE, *, build="ground", ears="small", ear_in
         s.ellipse(hx - 1.2, ground - 0.8, 2.0, 1.0, feet)
         s.ellipse(px_ - 1.5, ground - 0.6, b["foot"], 0.9, feet)
     else:
-        _critter_leg(s, b["fx"], by, ground, b["leg"], fur, reach - 0.4 * push, feet)
-        s.ellipse(b["hx"] - push * 0.4 - 1 + push, ground - 0.6, b["foot"], 1.0, feet)
+        # While the hind feet drive (body tipping nose up) they stay planted as the body
+        # rises, the leg stretching back to them; landing, the front feet take the ground
+        # first. (Everything is lifted by `lift` at the end, so planted feet sit lower here.)
+        hplant = lift * min(1.0, max(0.0, -pitch) / 8)
+        fplant = lift * min(1.0, max(0.0, pitch) / 8)
+        _critter_leg(s, b["fx"], by, ground + fplant, b["leg"], fur, reach - 0.4 * push, feet)
+        hfx = b["hx"] - 1 + 0.6 * push * (1.6 if running else 1.2)
+        if hplant > 0.6:
+            s.path([(px_ + 0.5, py_ + pry * 0.4), (hfx + 0.8, ground - 0.8 + hplant)], (b["leg"] * 1.6, b["leg"]), fur)
+        s.ellipse(hfx, ground - 0.6 + hplant, b["foot"], 1.0, feet)
 
     # neck, head and face
     if not lying:
@@ -869,6 +883,7 @@ def _folded_wing(s: Sprite, cy, wing, lift=0.0):
 HOPPERS = re.compile(r"robin|sparrow|junco|towhee|finch|bunting|thrush|bluebird|_jay|^jay|magpie|wren|cardinal|grosbeak"
                      r"|chickadee|titmouse|tit$|_tit_|siskin|canary|white_eye|bulbul|blackbird|redstart|chaffinch|dunnock")
 HOP_AIR = (0.3, 0.75)  # the share of the walk loop a hopping bird is in the air
+HOP_D = 7.0  # how far one hop carries it (drawing units)
 
 
 def bird(s: Sprite, body, belly, *, head=None, wing=None, tail_col=None, beak="cone",
@@ -880,6 +895,8 @@ def bird(s: Sprite, body, belly, *, head=None, wing=None, tail_col=None, beak="c
     a short neck, a longer body, and longer legs. Pecking at the ground ("eat") it bends
     forward from the hips over its standing legs."""
     s.can("walk", "fly", "eat", "groom", "sit", "run")
+    s.hop = bool(HOPPERS.search(getattr(s, "slug", "") or ""))
+    s.gait = (HOP_D if s.hop else 6.0, 9.0)  # ground covered per loop of walk (one hop) and run
     if s.act == "eat":
         s.bend(48 * s.cyc(0.45, 1, 0.45, 1), 15.5, 25.5, 4)
     elif s.act == "groom":
