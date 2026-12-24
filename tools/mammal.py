@@ -26,6 +26,9 @@ from archetypes import BLACK, EYE, NOSE, PINK, WHITE
 from pixel import _XS, _YS, Sprite, mix
 
 GROUND = 30.5
+# How big the walk is next to the build's base stride / lift, and how far the body dips.
+WALK_STRIDE, WALK_LIFT, WALK_BOB = 1.6, 1.5, 0.75
+WALK_DUTY = 0.6  # the share of the walk loop each foot is on the ground
 
 # The skeleton of each build. chest, barrel and haunch are ellipses (cx, cy, rx, ry);
 # fore and hind are where each leg's upper bone starts (the elbow and the stifle),
@@ -34,8 +37,8 @@ GROUND = 30.5
 # neck joins the withers to the head. stride/lift shape the walk; paw or hoof the foot.
 G = {
     "dog": dict(chest=(12.8, 19.2, 4.4, 4.3), barrel=(18.2, 19.2, 6.4, 3.3), haunch=(23.5, 18.8, 3.8, 3.9),
-                fore=(12.2, 21.2), fore_l=(5.0, 4.4), fore_r=(1.25, 0.8), hind=(24.2, 21.0), hind_l=(5.1, 4.5),
-                hind_r=(1.3, 0.8), head=(8.8, 12.4, 3.9, 3.4), snout=((-2.4, 1.3), (-6.9, 2.6), (1.85, 0.95)),
+                fore=(12.2, 21.2), fore_l=(5.0, 4.4), fore_r=(1.1, 0.7), hind=(24.2, 21.0), hind_l=(5.1, 4.5),
+                hind_r=(1.25, 0.7), head=(8.8, 12.4, 3.9, 3.4), snout=((-2.4, 1.3), (-6.9, 2.6), (1.85, 0.95)),
                 neck=((13.2, 16.5), 2.6), ear_at=(1.0, -2.6), stride=4.4, lift=1.6, foot="paw", eye=(-1.8, -0.9),
                 rest_y=12.4),
     "cat": dict(chest=(13.2, 21.0, 4.0, 3.8), barrel=(18.6, 21.0, 6.4, 3.2), haunch=(24.0, 20.6, 3.8, 3.9),
@@ -110,6 +113,11 @@ def quad(s: Sprite, fur, light=WHITE, *, build="dog", ears="point", ear_in=PINK,
     and "view" ("side", "front" or "back") for the pose being drawn."""
     g = G[build]
     s.can("walk", "eat", "sit", "look", "back", "run", "groom")
+    # How far the animal moves over one loop of its walk and run rows (drawing units), so
+    # the apps can play the steps at the pace it really covers ground: a planted foot
+    # slides back one stride over the gait's duty share of the loop.
+    run_k, run_duty = (1.4, 0.38) if build == "low" else (1.4, 0.42) if build == "bear" else (1.6, 0.34)
+    s.gait = (round(g["stride"] * WALK_STRIDE / WALK_DUTY, 1), round(g["stride"] * run_k / run_duty, 1))
     # No warp at all: breathing is drawn (the chest swells), never a stretch of the image.
     s.base, s.fwd, s.xs, s.ys = None, None, _XS, _YS
     act, t = s.act, s.t
@@ -204,13 +212,22 @@ def _pose(s, g, build, act, t, hoofed):
 
     if act == "walk":
         # four-beat walk: near hind, near fore, far hind, far fore
-        duty = 0.62
+        # A long, clear stride (a 40-px animal needs big poses to read): feet reach well
+        # forward and lift, the body dips as each hind foot takes the weight and rises
+        # as it passes under, the head nods a beat behind the body, and the tail and ears
+        # follow through a beat later still.
+        duty = WALK_DUTY
         ph = dict(nh=t, nf=t + 0.25, fh=t + 0.5, ff=t + 0.75)
-        feet = {k: _gait(p, fore_x if k[1] == "f" else hind_x, stride, lift, duty) for k, p in ph.items()}
-        cy = 0.35 * math.cos(4 * math.pi * t)
-        nod = (1.0 if hoofed else 0.5) * math.sin(4 * math.pi * (t + 0.1))
+        wst, wl = stride * WALK_STRIDE, lift * WALK_LIFT
+        feet = {k: _gait(p, fore_x if k[1] == "f" else hind_x, wst, wl, duty) for k, p in ph.items()}
+        cy = WALK_BOB * math.cos(4 * math.pi * t)
+        lean = 0.5 * math.sin(4 * math.pi * (t + 0.15))  # chest and haunch take turns carrying
+        nod = (1.4 if hoofed else 0.9) * math.cos(4 * math.pi * (t - 0.12))
         hy += nod
-        q.tail_a = 6 * math.sin(2 * math.pi * t)
+        hx -= 0.4 * math.sin(4 * math.pi * (t - 0.12))  # the head pumps forward with each step
+        q.tail_a = 12 * math.sin(2 * math.pi * (t - 0.18))
+        q.tail_curl = 0.25 * math.sin(2 * math.pi * (t - 0.32))
+        q.ear_tilt = 6 + 6 * math.cos(4 * math.pi * (t - 0.25))
     elif act == "run":
         if build == "low":
             # bound: the hind feet land together where the fore feet were, back arching
@@ -541,7 +558,7 @@ def _draw_leg(s, leg, col, foot_c, g, build, edge):
 
 
 def _paw(s, x, y, col, build, flat=False, big=False, lifted=False):
-    w = 1.7 if build != "bear" else (2.6 if big else 2.0)
+    w = 1.3 if build != "bear" else (2.6 if big else 2.0)  # a neat paw, not a mitten
     m = s.ellipse(x, y, w, 0.95 if not lifted else 0.85, col)
     # toes: dark gaps between the toes, and claws on a bear
     s.paint(s.m_px([(round(x - w * 0.35), round(y))]), mix(col, "#1a1420", 0.4), within=m)

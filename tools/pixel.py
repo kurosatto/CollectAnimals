@@ -15,6 +15,7 @@ outline tinted from the colour it borders, darker along the bottom and right.
 from __future__ import annotations
 
 import math
+import os
 import re
 
 import numpy as np
@@ -28,7 +29,7 @@ assert LOW == W + PAD_TOP  # square
 # Supersampling: every drawing unit is SS x SS image pixels. kuro preferred the
 # original 1:1 pixel look (2026-11-04), so SS is 1; 2 draws everything at 2x
 # (smoother curves, half-pixel motion). Drawings keep their 32-unit coordinates.
-SS = 1
+SS = int(os.environ.get("PIXEL_SS", "1"))  # PIXEL_SS=2 for a sample at 2x
 N = LOW * SS                 # the image is N x N pixels
 _YS, _XS = (np.mgrid[0:N, 0:N].astype(np.float32) + 0.5) / SS
 _YS -= PAD_TOP
@@ -256,16 +257,20 @@ class Sprite:
         return math.sin((self.t + off) * 2 * math.pi)
 
     def cyc(self, *vals):
-        """Blend smoothly through vals over the cycle (a 4-step table becomes a smooth loop)."""
+        """Pass smoothly through vals over the loop. The curve is a looping Catmull-Rom
+        spline: it keeps moving through each key instead of stopping at it, so a 4-key
+        table doesn't play as hold, jump, hold, jump across 16 frames."""
         n = len(vals)
         u = self.t * n
-        i = int(u) % n
-        k = u - int(u)
-        k = k * k * (3 - 2 * k)
-        a, b = vals[i], vals[(i + 1) % n]
-        if isinstance(a, tuple):
-            return tuple(p * (1 - k) + q * k for p, q in zip(a, b))
-        return a * (1 - k) + b * k
+        i = int(math.floor(u)) % n
+        k = u - math.floor(u)
+        p0, p1, p2, p3 = (vals[(i + j) % n] for j in (-1, 0, 1, 2))
+
+        def cr(a, b, c, d):
+            return 0.5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k ** 3)
+        if isinstance(p1, tuple):
+            return tuple(cr(*q) for q in zip(p0, p1, p2, p3))
+        return cr(p0, p1, p2, p3)
 
     def can(self, *acts):
         """Declare poses this body plan draws."""

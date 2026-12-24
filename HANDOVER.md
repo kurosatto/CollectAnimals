@@ -155,6 +155,18 @@ Web previews: `?weather=rain,windy`, `?season=winter` and
   tails. They stay at the original 1:1 pixels (`pixel.SS = 1`): kuro tried 2x
   (0.35.0 preview) and preferred the old look. The apps always draw an animal 40
   units square (`HAB_UNIT`) and pick frames with `habCyc()` / `habIdleFrame()`.
+- 1.1 motion rework (kuro, 2026-12: "amateur and clanky"; picked "B" from a sample, and
+  rejected 2x sprites a second time, so keep 40 px): `Sprite.cyc` passes through its keys
+  on a looping Catmull-Rom curve (smoothstep per key made every 4-key table play as hold,
+  jump, hold); quads walk with a long stride, body dip, head nod and tail/ear follow-through
+  (`mammal.WALK_*`); critters bound with planted feet and body pitch; songbirds in
+  `archetypes.HOPPERS` hop. `index.json` "motion" holds per-animal notes: `gait` [walk, run]
+  = drawing units one loop covers (the habitat plays steps by distance, `habGaitFrame`),
+  `hop`, `bound` (songbird bounding flight, `habBound` path). The habitat canvas is
+  `HAB_RES = 4` device pixels per scenery unit: art is scaled up whole, but animals move
+  between pixels; ground animals ease in and out (`habEase`, `a.v`). Flying birds with
+  walk + land rows come down to the meadow now and then (`habGroundStep`: modes toGround /
+  ground, `habTakeOff`), hop or walk about pecking, and climb back up (`a.cruise`).
 - Sheet rows are `pixel.ACTS` (idle, walk, fly, swim, sleep, sit, look, back, eat,
   dive, hide, run, groom, sad, land); append new rows at the end so the apps' row indices stay
   valid. `run` is the gallop / bound (habitat: fleeing or chasing; Trail Run) and
@@ -331,6 +343,8 @@ Web previews: `?weather=rain,windy`, `?season=winter` and
   OK) with MapLibre GL instead of USGS tiles, which only cover the US. `static/basemap.js` `addBasemap()` picks
   the source (USGS west of 60° W) for the web Parks map, the capture place editor and Android parks.html;
   MapLibre (vendor/maplibre, ~1 MB) loads only when a non-US map is shown.
+- 1.1.0 (2026-12-24): motion rework (smoother walks and bounds, eased starts and stops,
+  steps matched to the ground, smooth movement between pixels, songbirds landing to hop and peck).
 - Before 1.0.0: 0.99.x patches. Since 0.92: minigame polish and how-to-play
   demos, 42 European countries + Singapore (0.94-0.98, model v8 on the server), skyline landmarks (0.99.0),
   overnight polish (0.99.1-0.99.12), native app shell (0.99.14), region place picker (0.99.15).

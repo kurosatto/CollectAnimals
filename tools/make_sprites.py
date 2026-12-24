@@ -60,9 +60,10 @@ import species_eu_herps  # noqa: E402,F401
 import species_eu_bugs  # noqa: E402,F401
 import species_eu_water  # noqa: E402,F401
 import species_sg  # noqa: E402,F401
-from archetypes import (gull, raptor, BLACK, NOSE, PINK, S, WHITE, bee, beetle_top, bird, butterfly, critter,  # noqa: E402
+from archetypes import (HOP_AIR, gull, raptor, BLACK, NOSE, PINK, S, WHITE, bee, beetle_top, bird, butterfly, critter,  # noqa: E402
                         dragonfly, duck, flecks, frog, goose, hummingbird, lizard, mantis, owl, pelican, pinniped, quad, snake,
                         sprite, star, turtle, vulture, wader, whale)
+from birdwing import flight_kind  # noqa: E402
 from pixel import ACTS, BLINK, FRAMES, N, PAD_TOP, PAD_X, SS, Sprite, mix, silhouette  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1090,8 +1091,9 @@ def _made_pose(slug, act, f, acts):
     return None
 
 
-def animate(slug) -> tuple[Image.Image, list[str]]:
-    """The animation sheet (a row of frames per pose) and the poses really drawn."""
+def animate(slug) -> tuple[Image.Image, list[str], dict]:
+    """The animation sheet (a row of frames per pose), the poses really drawn and the
+    motion notes for the apps (_motion_meta)."""
     out = Image.new("RGBA", (N * FRAMES, N * len(ACTS)), (0, 0, 0, 0))
     probe = Sprite()
     S[slug](probe)
@@ -1104,11 +1106,28 @@ def animate(slug) -> tuple[Image.Image, list[str]]:
                 s = Sprite(act if act in acts else "idle", f if act in acts else 0)
             S[slug](s)
             out.alpha_composite(s.render(), (N * f, N * row))
-    return out, [a for a in ACTS if a in acts or a in made]
+    return out, [a for a in ACTS if a in acts or a in made], _motion_meta(slug, probe, acts)
+
+
+def _motion_meta(slug, probe, acts):
+    """What the apps need to move this animal well: the ground one loop of its walk and
+    run covers (so steps match the distance moved), whether it hops, and whether its
+    flight is the songbird's bounding kind (flap bursts with the wings shut between)."""
+    meta = {}
+    if getattr(probe, "gait", None) and "walk" in acts:
+        meta["gait"] = list(probe.gait)
+    if getattr(probe, "hop", False):
+        meta["hop"] = True
+    if "fly" in acts and _has_wings(slug):
+        _, beat = flight_kind(slug)
+        if any(kind == "bound" for kind, _ in beat.layout):
+            meta["bound"] = True
+    return meta
 
 
 def _draw_all(slug):
-    return (slug, draw(slug), *animate(slug))
+    img = draw(slug)
+    return (slug, img, *animate(slug))
 
 
 def sheet(rows, scale=2, cols=10, silhouettes=False):  # sprites are 2x already
@@ -1152,15 +1171,22 @@ def main():
     anim_dir.mkdir(exist_ok=True)
     index_path = anim_dir / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8"))["acts"] if index_path.exists() else {}
+    old_index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {}
+    motion = old_index.get("motion", {})
     anims = {}
-    with Pool() as pool:  # every frame is drawn at 2x now, so share the work out
-        for slug, img, sheet_img, acts in pool.imap_unordered(_draw_all, slugs, chunksize=4):
+    with Pool() as pool:  # sixteen frames of fifteen poses each, so share the work out
+        for slug, img, sheet_img, acts, meta in pool.imap_unordered(_draw_all, slugs, chunksize=4):
+            if meta:
+                motion[slug] = meta
+            else:
+                motion.pop(slug, None)
             save_png(img, args.out / f"{slug}.png")
             save_png(silhouette(img), args.out / f"{slug}_silhouette.png")
             anims[slug], index[slug] = sheet_img, acts
             save_png(sheet_img, anim_dir / f"{slug}.png")
     index_path.write_text(json.dumps({"frames": FRAMES, "size": N, "blink": BLINK, "sad_loop": SAD_IN + 1, "rows": list(ACTS),
-                                      "acts": dict(sorted(index.items()))},
+                                      "acts": dict(sorted(index.items())),
+                                      "hop_air": list(HOP_AIR), "motion": dict(sorted(motion.items()))},
                                      indent=1) + "\n", encoding="utf-8")
     if args.anim_sheet:
         scale, cols = 1, 2  # sheets are 2x already

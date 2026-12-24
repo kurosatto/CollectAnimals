@@ -28,10 +28,12 @@ const habImgs = {};
 const habSheets = {};
 let habAnimIdx = null;
 fetch("/sprites/anim/index.json").then((r) => (r.ok ? r.json() : null)).then((j) => { habAnimIdx = j; }).catch(() => {});
-// Every animal is a 40-unit drawing (40 px images; a 2x sheet of 80 px would draw at the
-// same size). HAB_RES 2 would draw the canvas at 2x for such sheets; at 1 animals stand
-// on whole pixels, matching the scenery (kuro prefers that look).
-const HAB_UNIT = 40, HAB_RES = 1;
+// Every animal is a 40-unit drawing of 40 px images, and the scenery is painted on a
+// 320- (or 480-) unit grid. The canvas has HAB_RES device pixels per unit, though, so
+// the pixel art keeps its look (scaled up whole) while animals glide smoothly between
+// pixels instead of stepping a whole scenery pixel at a time (kuro, 2026-12: "clanky").
+// About as many canvas pixels as the screen shows (a phone's 3x screen gets 4 per unit).
+const HAB_UNIT = 40, HAB_RES = Math.max(2, Math.min(4, Math.round((window.devicePixelRatio || 1) * 1.5)));
 const habSnap = (v) => Math.round(v * HAB_RES) / HAB_RES;
 const habNF = () => (habAnimIdx && habAnimIdx.frames) || 4;
 // The frame at time t, counted in quarter loops (t = 4 is one whole loop), so a pose
@@ -48,6 +50,31 @@ function habIdleFrame(t, seed = 0) {
   if (blink != null && f === blink && (Math.floor(u / n) + seed) % 2) f = blink - 1;
   return f;
 }
+// Motion notes from tools/make_sprites.py (index.json "motion"): gait = [walk, run], the
+// ground one loop of those rows covers in drawing units; hop = hops on the ground;
+// bound = songbird bounding flight (flap bursts, wings shut between).
+const habMotion = (slug) => (habAnimIdx && habAnimIdx.motion && habAnimIdx.motion[slug]) || {};
+// The frame of a walk or run for the ground covered, so planted feet stay planted.
+function habGaitFrame(odo, loop) {
+  const n = habNF();
+  return ((Math.floor(odo / loop * n) % n) + n) % n;
+}
+// Bounding flight: rising through the flap burst, dipping through the closed-wing
+// bound (fu = 0..1 through the fly row; the burst is its first 10 of 16 frames).
+function habBound(fu) {
+  const A = 2.6, b = .625;
+  return fu < b ? -A * (1 - Math.cos(Math.PI * fu / b)) / 2 : -A * (1 + Math.cos(Math.PI * (fu - b) / (1 - b))) / 2;
+}
+// Speeding up and slowing down: the speed to move at this step, toward `top`, easing
+// off over the last stretch to a stop d units away (instead of full speed to a dead stop).
+function habEase(a, d, top, dt, hurry) {
+  const acc = top * (hurry ? 5 : 2.4), dec = top * (hurry ? 3 : 1.8);
+  const goal = Math.min(top, Math.sqrt(2 * dec * Math.max(0, d)));
+  const v = a.v || 0;
+  a.v = goal > v ? Math.min(goal, v + acc * dt) : Math.max(goal, v - dec * 1.5 * dt);
+  return Math.max(a.v * dt, Math.min(d, top * dt * .06));  // never quite stall short of it
+}
+
 // How big each animal is drawn, next to a 1.0 crow: from 0.4 for a bee to 1.5 for a
 // whale (tools/make_game_stats.py), so a seal is bigger than a banana slug.
 let habScaleIdx = {};
@@ -791,7 +818,7 @@ function habStepTurning(a, dt, awake) {
   if (!hurry && hab.t - (a.flipAt ?? -9) < 1.3 && HAB_TURNERS.has(a.role)) { a.x = x; a.y = y; }
   if (turning) {
     a.turnT = hurry ? 0 : a.turnT - dt;
-    if (!hurry) { a.x = x; a.y = y; }  // it turns on the spot
+    if (!hurry) { a.x = x; a.y = y; a.v = 0; }  // it turns on the spot, then sets off again
   }
   habPrintStep(a, awake);
   if (a.dir && a.dir !== a.faced) {
@@ -842,6 +869,102 @@ function habPrintsDraw(c, dt) {
 // Which way the animal is drawn facing: the old way for the first half of a turn.
 const habFacing = (a) => (a.turnT > HAB_TURN / 2 ? a.turnFrom : a.dir);
 
+// ---- Birds coming down to the meadow: a flying bird that can walk now and then glides
+// down (the drawn "land" row over the last stretch), hops (or walks) about pecking at the
+// grass for a while, and takes off again (the landing played backwards) to climb back up.
+// Swallows, swifts and hummingbirds keep to the air.
+const HAB_GROUND_MODES = new Set(["toGround", "ground"]);
+const HAB_SKY_ONLY = /swallow|martin|swift|hummingbird|nighthawk|nightjar|kite|tern|gull|skimmer/;
+const HAB_HOP_T = .34;  // seconds per hop
+function habGrounder(a) {
+  const acts = habAnimIdx && habAnimIdx.acts[a.s.slug];
+  return !!acts && acts.includes("walk") && acts.includes("land") && a.s.category === "bird" && !HAB_SKY_ONLY.test(a.s.slug);
+}
+// Sprites in the air are placed by their middle (16 units up), on the ground by their
+// feet; at the switch the picture would jump by 16 * (1 - scale), so a.y takes that up.
+const habMidShift = (a) => 16 * (1 - habScale(a.s.slug));
+function habLeaveGround(a) {
+  if (a.mode === "toGround" || a.mode === "ground") a.y += habMidShift(a);
+  a.mode = null; a.hopping = false; delete a.landAt;
+}
+function habGroundStep(a, dt) {
+  if (a.dv || a.mode === "toPerch" || a.mode === "perched") { if (HAB_GROUND_MODES.has(a.mode)) habLeaveGround(a); return false; }
+  if (!habGrounder(a)) return false;
+  const L = hab.L, k = habScale(a.s.slug);
+  if (a.mode === "toGround") {
+    const [lx, ly] = a.landAt;
+    a.x += a.vx * a.speed * dt * (1 - .45 * (a.landU || 0));  // braking as it comes in
+    const u = Math.min(1, Math.max(0, (a.x - a.lx0) / (lx - a.lx0)));
+    a.landU = u;
+    a.y = a.ly0 + (ly - a.ly0) * u * u * (3 - 2 * u);
+    if (u >= 1) {
+      Object.assign(a, { mode: "ground", x: lx, y: ly, groundT: rnd(6, 14), pause: rnd(.3, .8), hopping: false, hops: 0,
+                         peck: 0, v: 0, tx: lx, ty: ly });
+      delete a.landAt;
+    }
+    return true;
+  }
+  if (a.mode === "ground") {
+    a.groundT -= dt;
+    if (a.peck > 0) a.peck -= dt;
+    const hop = habMotion(a.s.slug).hop, air = (habAnimIdx && habAnimIdx.hop_air) || [.3, .75];
+    if (a.hopping) {
+      a.hopU += dt / HAB_HOP_T;
+      if (a.hopU > air[0] && a.hopU < air[1]) a.x += a.dir * (habMotion(a.s.slug).gait || [7])[0] * k * dt / (HAB_HOP_T * (air[1] - air[0]));
+      if (a.hopU >= 1) {
+        a.hopping = false; a.hops -= 1; a.hopU = 0;
+        if (a.hops > 0) a.pause = rnd(.04, .14);
+        else { a.pause = rnd(.6, 2.2); if (Math.random() < .6) a.peck = rnd(.6, 1.4); }
+      }
+      return true;
+    }
+    if (a.walking) {  // crows, doves and starlings walk a few steps instead
+      const dx = a.tx - a.x, d = Math.abs(dx);
+      const step = habEase(a, d, a.speed * .7, dt, false);
+      if (d <= Math.max(step, .3)) { a.x = a.tx; a.v = 0; a.walking = false; a.pause = rnd(.6, 2); if (Math.random() < .6) a.peck = rnd(.6, 1.4); }
+      else { a.x += Math.sign(dx) * step; a.odo += step; }
+      return true;
+    }
+    if (a.groundT <= 0) { habTakeOff(a); return false; }
+    if ((a.pause -= dt) > 0 || a.peck > 0) return true;
+    // a few hops (or steps) along the meadow, now and then turning about first
+    if (Math.random() < .3 || a.x < 24 || a.x > L.land - 16) a.dir = a.x < 24 ? 1 : a.x > L.land - 16 ? -1 : -a.dir;
+    if (hop) { a.hopping = true; a.hopU = 0; a.hops = 1 + Math.floor(Math.random() * 3); }
+    else { a.walking = true; a.tx = Math.max(16, Math.min(L.land - 12, a.x + a.dir * rnd(8, 22))); }
+    return true;
+  }
+  // Flying: now and then pick a patch of meadow ahead to come down on.
+  if (a.groundIn === undefined) a.groundIn = rnd(4, 14);
+  if (a.chase || a.takeoff > 0 || a.cruise !== undefined) return false;
+  if ((a.groundIn -= dt) <= 0 && a.x > 20 && a.x < L.land - 20) {
+    a.groundIn = rnd(10, 24);
+    // somewhere on the meadow ahead, at least 40 units on, clear of other birds down there
+    const lo = a.vx < 0 ? 20 : a.x + 40, hi = a.vx < 0 ? a.x - 40 : L.land - 20;
+    if (hi - lo < 10) return false;
+    const lx = rnd(lo, hi), ly = habSpot({ role: "walk", s: a.s })[1];
+    if (hab.animals.some((o) => o !== a && HAB_GROUND_MODES.has(o.mode) && Math.abs((o.landAt || [o.x])[0] - lx) < 18
+                        && Math.abs((o.landAt || [0, o.y])[1] - ly) < 14)) return false;
+    a.y -= habMidShift(a);
+    a.mode = "toGround"; a.lx0 = a.x; a.ly0 = a.y; a.landU = 0;
+    a.landAt = [lx, ly];
+    return true;
+  }
+  return false;
+}
+function habTakeOff(a) {
+  habLeaveGround(a);
+  a.takeoff = HAB_TAKEOFF;
+  a.vx = a.dir || pick(-1, 1);
+  a.cruise = rnd(42, 128);
+  a.groundIn = rnd(10, 24);
+}
+// The arc of a hop, in units off the ground.
+function habHopLift(a) {
+  if (a.mode !== "ground" || !a.hopping) return 0;
+  const air = (habAnimIdx && habAnimIdx.hop_air) || [.3, .75], u = a.hopU;
+  return u > air[0] && u < air[1] ? Math.sin(Math.PI * (u - air[0]) / (air[1] - air[0])) * 3.2 : 0;
+}
+
 function habStep(a, dt, awake) {
   a.phase += dt;
   if (a.takeoff > 0) a.takeoff -= dt;
@@ -850,6 +973,7 @@ function habStep(a, dt, awake) {
   if (habDecorStep(a, dt, awake)) return;
   if (awake && HAB_SEABIRDS.test(a.s.slug) && HAB_FLIERS.has(a.role) && habPerchStep(a, dt)) return;
   if (!awake && (a.mode === "toPerch" || a.mode === "perched")) a.mode = a.role === "dive" ? "fly" : null;
+  if (!awake && HAB_GROUND_MODES.has(a.mode)) habLeaveGround(a);
   // Awake birds that don't fly to perches (oystercatchers wading) give theirs up.
   if (awake && a.perch !== undefined && !HAB_FLIERS.has(a.role)) habLeavePerch(a);
   if (!awake) {
@@ -881,6 +1005,12 @@ function habStep(a, dt, awake) {
   if (a.role === "float" && (a.rip = (a.rip || 0) - dt) <= 0) { a.rip = rnd(1.5, 3); habRipple(a.x, hab.L.water + 3); }
   if (a.peck > 0) a.peck -= dt;
   if (a.role === "fly") {
+    if (habGroundStep(a, dt)) return;
+    // Just off the ground: climbing back up to cruising height.
+    if (a.cruise !== undefined) {
+      a.y += (a.cruise - a.y) * Math.min(1, dt * 1.4);
+      if (Math.abs(a.cruise - a.y) < .5) delete a.cruise;
+    }
     // A gull tags along after a diver carrying a fish, hoping it drops it.
     const f = a.chase;
     if (f && f.fish > 0 && f.mode === "fly") {
@@ -931,10 +1061,11 @@ function habStep(a, dt, awake) {
     a.tx = o.x + Math.sign(a.x - o.x) * 4; a.ty = o.y;
   }
   const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
-  // Startled animals dash, chasers run.
-  const step = a.speed * dt * (a.flee > 0 ? 3 : a.chaseT > 0 ? 2.6 : 1);
-  if (d <= step) {
-    a.x = a.tx; a.y = a.ty;
+  // Startled animals dash, chasers run; everyone speeds up and eases to a stop.
+  const hurry = a.flee > 0 || a.chaseT > 0;
+  const step = habEase(a, d, a.speed * (a.flee > 0 ? 3 : a.chaseT > 0 ? 2.6 : 1), dt, hurry);
+  if (d <= Math.max(step, .3)) {
+    a.x = a.tx; a.y = a.ty; a.v = 0;
     a.pause = a.role === "hover" ? rnd(.4, 1.4) : rnd(1, 5);
     a.rest = habRestPose();
     if (a.toDrink) {
@@ -1015,6 +1146,7 @@ function habReact(a) {
     case "reef": case "jelly": case "dangle": a.shy = 1.6; return;
     case "fly": case "soar": case "dive": case "skim":
       if (a.mode === "dive" || a.mode === "under" || a.mode === "rise") return;
+      if (a.mode === "ground") { a.dir = a.x < hab.L.land / 2 ? 1 : -1; habTakeOff(a); a.react = { kind: "!", life: 1 }; return; }
       a.swoop = 1.2;
       if (HAB_SINGERS.test(slug)) a.react = { kind: "note", life: 1.6 };
       return;
@@ -1092,6 +1224,8 @@ function habPose(a, awake, roost) {
   if (awake && a.mode === "perched") return [a.x, a.y, HAB_PERCH_SCALE, HAB_PERCH_SCALE, 0];
   let { x, y } = a;
   if (!awake) return [x, y, 1, 1, 0];
+  if (a.mode === "ground") return [x, y - habHopLift(a), 1, 1, 0];
+  if (a.mode === "toGround") return [x, y, 1, 1, 0];
   const moving = a.pause <= 0;
   switch (a.role) {
     case "hop":
@@ -1100,7 +1234,12 @@ function habPose(a, awake, roost) {
     case "walk": case "shore": case "wade": case "beach":
       if (moving && !a.hasWalk) y -= Math.floor(a.odo / 3) % 2;  // no walk frames: a little bob
       break;
-    case "fly": case "soar": y += Math.sin(a.phase * 3) * 2; break;
+    case "fly":
+      // songbirds rise through each flap burst and dip through the bound between
+      if (habMotion(a.s.slug).bound && !HAB_GLIDERS.test(a.s.slug)) y += habBound((a.phase * 12 / (2 * Math.PI)) % 1);
+      else y += Math.sin(a.phase * 3) * 2;
+      break;
+    case "soar": y += Math.sin(a.phase * 3) * 2; break;
     case "dive": if (a.mode !== "dive" && a.mode !== "rise") y += Math.sin(a.phase * 3) * 2; break;
     case "skim": y += Math.sin(a.phase * 2) * .6; break;
     case "hover": y += Math.sin(a.phase * 5) * 1.5; break;
@@ -1163,6 +1302,17 @@ function habAnim(a, awake, roost) {
   if (onDecor && onDecor[0] === "land") return onDecor;  // coming in to land on a decoration
   if (roost || onDecor) return still;  // sheltering from the rain, or perched on a decoration
   if (a.mode === "perched") return still;
+  if (a.mode === "toGround") {
+    // gliding down to the meadow; over the last stretch, braking with feet reaching (drawn "land" row)
+    if (a.landU > .55 && has("land")) return ["land", Math.min(habNF() - 1, Math.floor((a.landU - .55) / .45 * habNF()))];
+    return has("fly") ? ["fly", cyc(a.phase * 12 / (2 * Math.PI) * 4)] : still;
+  }
+  if (a.mode === "ground") {
+    if (a.hopping) return ["walk", Math.min(habNF() - 1, Math.floor(a.hopU * habNF()))];
+    if (a.walking) { const g = habMotion(a.s.slug).gait; return ["walk", g ? habGaitFrame(a.odo, g[0] * habScale(a.s.slug)) : cyc(a.odo / 3)]; }
+    if (a.peck > 0 && has("eat")) return ["eat", cyc(a.phase * 2.5)];
+    return still;
+  }
   if (a.mode === "toPerch") {
     // the last stretch in to the perch: braking, nose up, feet reaching out (drawn "land" row)
     const sp = a.perch !== undefined && habPerches(hab.L, habState())[a.perch];
@@ -1181,8 +1331,11 @@ function habAnim(a, awake, roost) {
         return r === "idle" ? still : [r, r === "sit" || r === "eat" || r === "groom" ? cyc(a.phase * 2.5) : habIdleFrame(a.phase * 4 / 3, 1)];
       }
       // bolting from you, or chasing: the gallop (or the bounding run)
-      if ((a.flee > 0 || a.chaseT > 0) && has("run")) return ["run", cyc(a.odo / 6)];
-      return ["walk", a.role === "hop" ? cyc((a.odo % 18) / 18 * 4) : cyc(a.odo / 3)];
+      // (steps matched to the ground covered, from the sprite's own stride)
+      const gait = habMotion(a.s.slug).gait, k = habScale(a.s.slug);
+      if ((a.flee > 0 || a.chaseT > 0) && has("run")) return ["run", gait ? habGaitFrame(a.odo, gait[1] * k) : cyc(a.odo / 6)];
+      if (a.role === "hop") return ["walk", cyc((a.odo % 18) / 18 * 4)];
+      return ["walk", gait ? habGaitFrame(a.odo, gait[0] * k) : cyc(a.odo / 3)];
     }
     case "fly": case "soar": case "dive": case "skim": case "hover": case "flutter": {
       if (!has("fly")) return still;
@@ -1246,7 +1399,7 @@ function habDraw() {
     // Landed on a decoration: drawn with it, not in the sky (unless it's the balloon).
     const landed = habDecorLanded(a) && a.dv.d.it.area !== "sky";
     return { a, awake, phase, anim, roost: !!roost || perched, x: habSnap(x), y: habSnap(y), sx, sy, tilt,
-             sky: awake && HAB_FLIERS.has(a.role) && !perched && !roost && !landed,
+             sky: awake && HAB_FLIERS.has(a.role) && !perched && !roost && !landed && !HAB_GROUND_MODES.has(a.mode),
              hidden: awake && a.mode === "under" || habDecorHidden(a, awake), z: habDecorZ(a, Math.round(y)) };
   });
   const sea = poses.filter((p) => HAB_SEA.has(p.a.role) && !p.sky).sort((p, q) => p.y - q.y);
@@ -1411,13 +1564,13 @@ function habSprite(c, p) {
   const F = HAB_UNIT, FP = framed ? sheet.naturalWidth / habAnimIdx.frames : raw.naturalWidth;
   // Fliers and swimmers turn and squash around their middle, the rest around
   // their feet.
-  const mid = p.sky || a.role === "swim" || a.role === "jelly" ? 16 : 0;
+  const mid = (p.sky && a.mode !== "toGround") || a.role === "swim" || a.role === "jelly" ? 16 : 0;
   // Small animals still get a fingertip-sized box to tap.
   const k = habScale(a.s.slug), side = Math.max(F * k, 16), top = y - mid + (mid - F) * k;
   p.box = [x - side / 2, top, x + side / 2, top + side];
   if (p.hidden) return;
   if (!p.sky && !p.roost && !HAB_NO_SHADOW.has(a.role)) {
-    const gy = a.role === "hop" && p.awake ? Math.round(a.y) : y;
+    const gy = (a.role === "hop" || a.mode === "ground") && p.awake ? habSnap(a.y) : y;
     const sw = (n) => Math.max(2, Math.round(n * k));
     c.fillStyle = "rgba(20,32,10,.25)";
     c.fillRect(x - sw(7), gy - 1, sw(7) * 2, 1); c.fillRect(x - sw(9), gy, sw(9) * 2, 1); c.fillRect(x - sw(6), gy + 1, sw(6) * 2, 1);
@@ -4738,7 +4891,8 @@ function habCallsLabel() {
 // "Save picture" (website only; the app's habitat page has no button): the scene as it
 // is right now, three times bigger with crisp pixels, saved as a PNG named after the place.
 function habSavePicture() {
-  const src = $("hab-canvas"), k = 3;
+  // about 1000 px across: the canvas is already HAB_RES pixels per unit
+  const src = $("hab-canvas"), k = Math.max(1, Math.round(960 / src.width));
   try {
     const cv = document.createElement("canvas");
     cv.width = src.width * k; cv.height = src.height * k;

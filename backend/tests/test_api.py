@@ -674,6 +674,12 @@ def test_sprite_animations(client):
     # birds on jointed wings come in to land (played backwards to take off)
     assert all("land" in idx["acts"][s] for s in ("american_robin", "laughing_gull", "brown_pelican", "red_tailed_hawk"))
     assert "land" not in idx["acts"]["coyote"]
+    # 1.1 motion notes: ground one walk / run loop covers, hopping songbirds, bounding flight
+    mo = idx["motion"]
+    assert len(mo["coyote"]["gait"]) == 2 and mo["coyote"]["gait"][1] > mo["coyote"]["gait"][0] > 0
+    assert mo["american_robin"].get("hop") and mo["american_robin"].get("bound")
+    assert not mo.get("american_crow", {}).get("hop") and "bound" not in mo.get("red_tailed_hawk", {})
+    assert len(idx["hop_air"]) == 2
     r = client.get("/sprites/anim/mule_deer.png")
     assert r.status_code == 200 and r.headers["content-type"] == "image/png"
     assert client.get("/sprites/anim/nope.png").status_code == 404

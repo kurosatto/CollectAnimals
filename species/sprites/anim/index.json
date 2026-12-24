@@ -14611,5 +14611,3115 @@
    "sad",
    "land"
   ]
+ },
+ "hop_air": [
+  0.3,
+  0.75
+ ],
+ "motion": {
+  "aberts_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "aberts_towhee": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "acorn_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "alpine_ibex": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "alpine_marmot": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "american_badger": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "american_beaver": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "american_bison": {
+   "gait": [
+    10.7,
+    13.3
+   ]
+  },
+  "american_black_bear": {
+   "gait": [
+    10.7,
+    13.3
+   ]
+  },
+  "american_crow": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "american_dipper": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "american_goldfinch": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "american_mink": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "american_oystercatcher": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "american_pika": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "american_red_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "american_robin": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "anhinga": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "apapane": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "arctic_fox": {
+   "gait": [
+    11.7,
+    20.7
+   ]
+  },
+  "arctic_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "arctic_tern": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "arizona_gray_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "ashy_tailorbird": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "asia_minor_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "asian_glossy_starling": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "asian_koel": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "asian_openbill": {
+   "bound": true
+  },
+  "asian_palm_civet": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "atlantic_puffin": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "baltimore_oriole": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "bank_vole": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "barbary_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "barn_swallow": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "beldings_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "belted_kingfisher": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "bighorn_sheep": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "black_billed_magpie": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "black_capped_chickadee": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "black_guillemot": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "black_headed_grosbeak": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "black_naped_oriole": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "black_oystercatcher": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "black_phoebe": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "black_redstart": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "black_skimmer": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "black_tailed_godwit": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "black_tailed_jackrabbit": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "black_tailed_prairie_dog": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "black_throated_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "blue_billed_white_tern": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "blue_grosbeak": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "blue_jay": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "blue_rock_thrush": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "blue_tailed_bee_eater": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "blue_throated_bee_eater": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "boat_tailed_grackle": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "bobak_marmot": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "bobcat": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "bobolink": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "brambling": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "brewers_blackbird": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "brown_bear": {
+   "gait": [
+    10.7,
+    13.3
+   ]
+  },
+  "brown_hare": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "brown_headed_cowbird": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "brown_headed_nuthatch": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "brown_rat": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "brown_thrasher": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "brown_throated_sunbird": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "brush_rabbit": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "budgerigar": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "bushtit": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "bushy_tailed_woodrat": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "cactus_wren": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "california_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "california_quail": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "california_scrub_jay": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "california_towhee": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "canada_jay": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "canyon_towhee": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "cape_hare": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "caribou": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "carolina_chickadee": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "carolina_wren": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "carrion_crow": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "cascade_golden_mantled_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "caucasian_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "cedar_waxwing": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "chestnut_backed_chickadee": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "chestnut_munia": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "chipping_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "chital": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "chukar": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "cirl_bunting": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "clarks_nutcracker": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "clay_colored_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "cliff_chipmunk": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "cliff_swallow": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "coal_tit": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "collared_kingfisher": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "collared_peccary": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "columbian_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "common_chaffinch": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "common_chiffchaff": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "common_flameback": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "common_golden_mantled_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "common_grackle": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "common_hoopoe": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_kingfisher": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_murre": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_myna": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_raven": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_redshank": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_redstart": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "common_ringed_plover": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_sandpiper": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_snipe": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_tern": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_treeshrew": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "common_vole": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "common_waxbill": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "common_wood_pigeon": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "common_yellowthroat": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "corn_bunting": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "coyote": {
+   "gait": [
+    11.7,
+    20.7
+   ]
+  },
+  "coypu": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "crested_lark": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "crimson_sunbird": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "curve_billed_thrasher": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "cyprus_wheatear": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "dark_eyed_junco": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "desert_cottontail": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "dickcissel": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "domestic_cat": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "domestic_chicken": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "domestic_dog": {
+   "gait": [
+    11.7,
+    20.7
+   ]
+  },
+  "domestic_rabbit": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "douglass_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "douglass_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "downy_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "dunlin": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "dunnock": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "dusky_grouse": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "eastern_black_eared_wheatear": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "eastern_bluebird": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "eastern_chipmunk": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "eastern_cottontail": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "eastern_gray_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "eastern_kingbird": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "eastern_meadow_vole": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "eastern_phoebe": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "eastern_towhee": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "egyptian_mongoose": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "elk": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "eurasian_beaver": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "eurasian_blackbird": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "eurasian_blackcap": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "eurasian_blue_tit": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "eurasian_bullfinch": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "eurasian_collared_dove": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "eurasian_curlew": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "eurasian_forest_dormouse": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "eurasian_green_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "eurasian_hamster": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "eurasian_jackdaw": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "eurasian_jay": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "eurasian_linnet": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "eurasian_lynx": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "eurasian_magpie": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "eurasian_nuthatch": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "eurasian_otter": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "eurasian_oystercatcher": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "eurasian_pine_marten": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "eurasian_red_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "eurasian_siskin": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "eurasian_stoat": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "eurasian_tree_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "eurasian_whimbrel": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "eurasian_wren": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "european_badger": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "european_bee_eater": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "european_fallow_deer": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "european_fat_dormouse": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "european_garden_dormouse": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "european_golden_plover": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "european_goldfinch": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "european_greenfinch": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "european_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "european_pied_flycatcher": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "european_polecat": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "european_red_rumped_swallow": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "european_robin": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "european_roller": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "european_serin": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "european_snow_vole": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "european_starling": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "european_stonechat": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "european_turtle_dove": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "european_water_vole": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "european_wildcat": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "european_wood_mouse": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "field_vole": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "fieldfare": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "fisher": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "forsters_tern": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "fox_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "franklins_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "fremonts_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "gambels_quail": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "gila_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "golden_crowned_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "golden_hamster": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "golden_jackal": {
+   "gait": [
+    11.7,
+    20.7
+   ]
+  },
+  "granada_hare": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "gray_catbird": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "gray_fox": {
+   "gait": [
+    11.7,
+    20.7
+   ]
+  },
+  "gray_partridge": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "gray_wolf": {
+   "gait": [
+    11.7,
+    20.7
+   ]
+  },
+  "great_frigatebird": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "great_skua": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "great_spotted_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "great_tailed_grackle": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "great_tit": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "greater_mouse_deer": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "greater_racket_tailed_drongo": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "greater_roadrunner": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "greater_whitethroat": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "grey_francolin": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "grey_headed_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "grey_wagtail": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "groundhog": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "gunnisons_prairie_dog": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "hairy_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "harris_antelope_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "harriss_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "hawai_i_amakihi": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "hazel_dormouse": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "hermit_thrush": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "hispid_cotton_rat": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "hoary_marmot": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "hooded_crow": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "hopi_chipmunk": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "horned_puffin": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "horse": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "house_crow": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "house_finch": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "house_mouse": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "house_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "i_iwi": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "iberian_ibex": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "iberian_lynx": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "indigo_bunting": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "italian_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "java_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "javan_myna": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "kalij_pheasant": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "killdeer": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "ladder_backed_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "lapland_longspur": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "lark_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "laughing_dove": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "laysan_albatross": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "lazuli_bunting": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "least_chipmunk": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "least_weasel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "lesser_goldfinch": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "lesser_mouse_deer": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "little_ringed_plover": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "little_stint": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "long_tailed_tit": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "mainland_raccoon_dog": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "malaysian_pied_fantail": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "marbled_murrelet": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "marsh_rabbit": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "marsh_tit": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "masked_shrike": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "meadow_pipit": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "mexican_jay": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "mistle_thrush": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "monk_parakeet": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "moose": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "mound_building_mouse": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "mountain_bluebird": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "mountain_chickadee": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "mountain_cottontail": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "mountain_goat": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "mountain_hare": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "mountain_lion": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "mourning_dove": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "mule_deer": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "muskox": {
+   "gait": [
+    10.7,
+    13.3
+   ]
+  },
+  "muskrat": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "north_american_river_otter": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "northern_cardinal": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "northern_chamois": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "northern_flicker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "northern_fulmar": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "northern_gannet": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "northern_house_wren": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "northern_lapwing": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "northern_mockingbird": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "northern_red_backed_vole": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "northern_small_spotted_genet": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "northern_wheatear": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "northern_yellow_warbler": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "norway_brown_lemming": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "olive_winged_bulbul": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "orange_crowned_warbler": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "oriental_dollarbird": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "oriental_magpie_robin": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "oriental_pied_hornbill": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "pacific_golden_plover": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "pacific_swallow": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "painted_bunting": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "palm_warbler": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "palmers_chipmunk": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "parasitic_jaeger": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "phainopepla": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "pigeon_guillemot": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "pileated_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "pine_siskin": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "pine_warbler": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "pink_necked_green_pigeon": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "plantain_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "polynesian_rat": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "pronghorn": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "prothonotary_warbler": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "purple_sandpiper": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "raccoon": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "razorbill": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "red_backed_shrike": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "red_bellied_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "red_billed_leiothrix": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "red_breasted_nuthatch": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "red_breasted_parakeet": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "red_cockaded_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "red_crested_cardinal": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "red_deer": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "red_footed_booby": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "red_fox": {
+   "gait": [
+    11.7,
+    20.7
+   ]
+  },
+  "red_headed_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "red_knot": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "red_necked_phalarope": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "red_tailed_tropicbird": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "red_vented_bulbul": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "red_winged_blackbird": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "red_wolf": {
+   "gait": [
+    11.7,
+    20.7
+   ]
+  },
+  "redpoll": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "redwing": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "reed_bunting": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "reevess_muntjac": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "richardsons_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "ring_necked_pheasant": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "ringtail": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "rock_pigeon": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "rock_pipit": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "rock_ptarmigan": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "rock_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "rook": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "rose_breasted_grosbeak": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "rose_ringed_parakeet": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "round_tailed_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "royal_tern": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "ruby_crowned_kinglet": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "ruddy_turnstone": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "ruffed_grouse": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "saffron_finch": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "sambar": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "sanderling": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "sardinian_warbler": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "savannah_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "says_phoebe": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "scaly_breasted_munia": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "scarlet_backed_flowerpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "scissor_tailed_flycatcher": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "siberian_chipmunk": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "siberian_flying_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "sika_deer": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "slender_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "small_indian_mongoose": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "smooth_coated_otter": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "snow_bunting": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "snowshoe_hare": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "song_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "song_thrush": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "southern_flying_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "southwest_asian_badger": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "spanish_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "spotless_starling": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "spotted_dove": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "spotted_flycatcher": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "spotted_towhee": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "spruce_grouse": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "spur_winged_lapwing": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "stellers_jay": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "stone_marten": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "striped_field_mouse": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "striped_skunk": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "summer_tanager": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "swamp_rabbit": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "syrian_woodpecker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "thick_billed_murre": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "thinhorn_sheep": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "thirteen_lined_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "townsends_chipmunk": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "tree_swallow": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "tufted_puffin": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "tufted_titmouse": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "uinta_chipmunk": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "uinta_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "variable_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "varied_thrush": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "verdin": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "vermilion_flycatcher": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "vesper_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "violet_green_swallow": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "virginia_opossum": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "wandering_tattler": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "warbling_white_eye": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "wedge_tailed_shearwater": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "western_bluebird": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "western_gray_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "western_house_martin": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "western_kingbird": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "western_meadowlark": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "western_roe_deer": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "western_tanager": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "western_yellow_wagtail": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "whinchat": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "whiskered_tern": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "white_breasted_nuthatch": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "white_breasted_waterhen": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "white_crowned_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "white_footed_mouse": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "white_nosed_coati": {
+   "gait": [
+    9.1,
+    12.5
+   ]
+  },
+  "white_rumped_shama": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "white_spectacled_bulbul": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "white_tailed_antelope_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "white_tailed_deer": {
+   "gait": [
+    13.3,
+    23.5
+   ]
+  },
+  "white_tailed_jackrabbit": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "white_tailed_prairie_dog": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "white_tailed_tropicbird": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "white_throated_dipper": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "white_throated_kingfisher": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "white_throated_sparrow": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "white_wagtail": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "white_winged_dove": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "wild_boar": {
+   "gait": [
+    10.7,
+    13.3
+   ]
+  },
+  "wild_goat": {
+   "gait": [
+    10.7,
+    18.8
+   ]
+  },
+  "willet": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "willow_ptarmigan": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "wisent": {
+   "gait": [
+    10.7,
+    13.3
+   ]
+  },
+  "wood_sandpiper": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "wood_warbler": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "woodchat_shrike": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "woodhouses_scrub_jay": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "wyoming_ground_squirrel": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "yellow_bellied_marmot": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "yellow_bellied_sapsucker": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "yellow_billed_cardinal": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "yellow_billed_chough": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "yellow_billed_magpie": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true
+  },
+  "yellow_fronted_canary": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "yellow_headed_blackbird": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "yellow_necked_field_mouse": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "yellow_pine_chipmunk": {
+   "gait": [
+    12.0,
+    18.0
+   ]
+  },
+  "yellow_rumped_warbler": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "yellow_vented_bulbul": {
+   "gait": [
+    7.0,
+    9.0
+   ],
+   "hop": true,
+   "bound": true
+  },
+  "yellowhammer": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  },
+  "zebra_dove": {
+   "gait": [
+    6.0,
+    9.0
+   ]
+  },
+  "zitting_cisticola": {
+   "gait": [
+    6.0,
+    9.0
+   ],
+   "bound": true
+  }
  }
 }
